@@ -33,31 +33,40 @@
 
 #include "jrpg_workspace_view.h"
 
-#include "editor/editor_main_screen.h"
-#include "editor/editor_node.h"
+#include "editor/docks/editor_dock.h"
+#include "editor/docks/editor_dock_manager.h"
 
-void JRPGWorkspacePlugin::make_visible(bool p_visible) {
-	if (Control *view = ObjectDB::get_instance<Control>(view_id)) {
-		view->set_visible(p_visible);
+void JRPGWorkspacePlugin::focus_workspace() {
+	if (singleton && singleton->dock) {
+		// focus_dock() would do nothing while the current screen keeps other docks from taking its place.
+		EditorDockManager::get_singleton()->force_focus_dock(singleton->dock);
 	}
 }
 
-void JRPGWorkspacePlugin::_notification(int p_what) {
-	if (p_what == NOTIFICATION_PREDELETE) {
-		// The view lives in the main-screen container, not under this plugin. When the workspace is switched off
-		// the view goes with the plugin; at editor shutdown it may already have been freed with the container.
-		if (Node *view = ObjectDB::get_instance<Node>(view_id)) {
-			memdelete(view);
-		}
+void JRPGWorkspacePlugin::close_workspace() {
+	if (!dock) {
+		return;
 	}
+	EditorDockManager::get_singleton()->remove_dock(dock); // Does not free it.
+	dock->queue_free(); // Not at once: a tab update queued by the dock manager may still hold it.
+	dock = nullptr;
 }
 
 JRPGWorkspacePlugin::JRPGWorkspacePlugin() {
-	// Same pattern as the Asset Store screen (editor/asset_library/asset_library_editor_plugin.cpp:2339-2345).
-	JRPGWorkspaceView *view = memnew(JRPGWorkspaceView);
-	view->set_v_size_flags(Control::SIZE_EXPAND_FILL);
-	EditorNode::get_singleton()->get_editor_main_screen()->get_control()->add_child(view);
-	view->set_anchors_and_offsets_preset(Control::PRESET_FULL_RECT);
-	view->hide();
-	view_id = view->get_instance_id();
+	singleton = this;
+
+	dock = memnew(EditorDock);
+	dock->set_name("JRPG");
+	dock->set_icon_name("JRPG");
+	dock->set_available_layouts(EditorDock::DOCK_LAYOUT_MAIN_SCREEN | EditorDock::DOCK_LAYOUT_FLOATING);
+	dock->set_default_slot(EditorDock::DOCK_SLOT_MAIN_SCREEN);
+	dock->add_child(memnew(JRPGWorkspaceView));
+	EditorDockManager::get_singleton()->add_dock(dock);
+}
+
+JRPGWorkspacePlugin::~JRPGWorkspacePlugin() {
+	// Off and on again within a frame: the new plugin may exist before this one is freed.
+	if (singleton == this) {
+		singleton = nullptr;
+	}
 }

@@ -32,9 +32,9 @@
 #include "jrpg_setup_dialog.h"
 
 #include "jrpg_project_setup.h"
+#include "jrpg_workspace_plugin.h"
 
 #include "core/object/callable_mp.h"
-#include "editor/editor_interface.h"
 #include "editor/editor_string_names.h"
 #include "editor/themes/editor_scale.h"
 #include "scene/gui/box_container.h"
@@ -122,7 +122,7 @@ void JRPGSetupDialog::_fill() {
 void JRPGSetupDialog::_on_custom_action(const StringName &p_action) {
 	if (p_action == SNAME("open_workspace")) {
 		hide();
-		EditorInterface::get_singleton()->set_main_screen_editor("JRPG");
+		JRPGWorkspacePlugin::focus_workspace();
 	}
 }
 

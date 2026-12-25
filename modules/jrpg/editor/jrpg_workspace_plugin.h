@@ -33,23 +33,26 @@
 
 #include "editor/plugins/editor_plugin.h"
 
-// The "JRPG" main screen (next to 2D, 3D, Script, Game). Added and removed by JRPGBootstrapPlugin; the theme icon
-// "JRPG" (modules/jrpg/icons/JRPG.svg) is picked up by name for the main-screen button
-// (editor/editor_main_screen.cpp:274-277).
+class EditorDock;
+
+// The "JRPG" main screen (next to 2D, 3D, Script, Game): a dock of its own in the main-screen slot, as the editor's
+// own screens are (editor/script/script_editor_plugin.cpp:4764-4771). Added and removed by JRPGBootstrapPlugin; the
+// theme icon "JRPG" is modules/jrpg/icons/JRPG.svg.
 class JRPGWorkspacePlugin : public EditorPlugin {
 	GDCLASS(JRPGWorkspacePlugin, EditorPlugin);
 
-	ObjectID view_id;
+	static inline JRPGWorkspacePlugin *singleton = nullptr;
 
-protected:
-	void _notification(int p_what);
+	EditorDock *dock = nullptr; // Owned by the editor's dock manager until close_workspace().
 
 public:
 	virtual String get_plugin_name() const override { return "JRPG"; }
-	bool has_main_screen() const override { return true; }
-	virtual void make_visible(bool p_visible) override;
-	virtual void edit(Object *p_object) override {}
-	virtual bool handles(Object *p_object) const override { return false; }
+
+	// Shows the JRPG screen, also when its tab is closed or floating. Does nothing without a workspace.
+	static void focus_workspace();
+	// Takes the screen away and frees it, when jrpg/enabled goes off. At editor shutdown it goes with the editor's tree.
+	void close_workspace();
 
 	JRPGWorkspacePlugin();
+	~JRPGWorkspacePlugin();
 };

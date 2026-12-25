@@ -50,8 +50,8 @@ void JRPGBootstrapPlugin::_sync_workspace() {
 		workspace = memnew(JRPGWorkspacePlugin);
 		EditorNode::add_editor_plugin(workspace);
 	} else if (!enabled && workspace) {
-		// remove_editor_plugin() detaches the plugin and its main-screen button but does not free it
-		// (editor/editor_node.cpp:4376-4394).
+		workspace->close_workspace();
+		// remove_editor_plugin() detaches the plugin but does not free it (EditorNode::remove_editor_plugin()).
 		EditorNode::remove_editor_plugin(workspace);
 		workspace->queue_free();
 		workspace = nullptr;

@@ -10,6 +10,8 @@ The tab appears only in projects that use it, so ordinary Godot projects look ex
   needed.
 - **Turn it off:** use **Turn off JRPG workspace** in the tab, or clear the same setting. Your files are not touched;
   only the tab goes away.
+- **Move it:** like the other main screens, the tab can float in its own window or be closed (right-click the tab).
+  Editor ▸ Editor Docks ▸ JRPG brings it back.
 
 `jrpg/enabled` is the only JRPG project setting. Everything else a JRPG project needs (title, start position,
 battle rules, …) lives in the project's System data inside the JRPG database.
@@ -61,5 +63,5 @@ The workspace can be switched from outside the editor through the Claude bridge
 
 ```
 python talewright/tools/bridge.py --project <dir> call project_settings_set name=jrpg/enabled value=true
-python talewright/tools/bridge.py --project <dir> call editor_set_main_screen name=JRPG
+python talewright/tools/bridge.py --project <dir> call jrpg_workspace_select section=Map
 ```

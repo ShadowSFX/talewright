@@ -5,6 +5,7 @@ Doctests run without the editor, so they cannot cover what needs it: the editor'
 actions of the global history, D-005) and setup on a real project folder. This script creates a fresh project,
 starts the editor on it with the Claude bridge, and checks:
   - setup: a first run creates the JRPG data, a second run changes nothing (task 6.2 criterion);
+  - the JRPG tab: selecting it shows it, jrpg/enabled takes it away and brings it back, without editor errors;
   - undo/redo round trips: every database tool's change is undone exactly (the data matches the state before) and
     redone exactly (it matches the state after), through the editor's own Undo and Redo, the tileset tools included
     (task 7.3.3: a new TileSet, two generated sheets, tile flags) and the image tool (task 7.5: a character sheet, a
@@ -147,6 +148,15 @@ class Checks:
             time.sleep(0.5)
         return False
 
+    def wait_for_workspace(self, is_open: bool, timeout: float = 10.0) -> bool:
+        """Waits until the JRPG tab exists or not: jrpg/enabled takes effect a frame after it changes."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if self.call("jrpg_workspace_state").get("workspace_open") is is_open:
+                return True
+            time.sleep(0.1)
+        return False
+
     def undo(self) -> None:
         self.call("editor_undo_redo", {"action": "undo"})
 
@@ -174,6 +184,33 @@ def diff(a: Any, b: Any) -> Any:
     return [a, b]
 
 
+def check_workspace_tab(c: Checks) -> None:
+    """The JRPG tab exists only while jrpg/enabled is on, and selecting it shows it."""
+
+    def select_map() -> dict[str, Any]:
+        return c.call("jrpg_workspace_select", {"section": "Map"})
+
+    c.check("JRPG tab: open after setup", c.wait_for_workspace(True))
+    since = c.call("get_logs", {"limit": 1})["last_seq"]
+    state = select_map()
+    c.check("JRPG tab: selecting it shows it", state.get("visible") is True, json.dumps(state))
+    c.call("editor_set_main_screen", {"name": "2D"})
+    state = c.call("jrpg_workspace_state")
+    c.check("JRPG tab: hidden while 2D is shown", state.get("visible") is False, json.dumps(state))
+    c.call("editor_set_main_screen", {"name": "Script"})  # The screen that lets no other dock take its place.
+    state = select_map()
+    c.check("JRPG tab: selecting it from Script shows it", state.get("visible") is True, json.dumps(state))
+    c.call("project_settings_set", {"name": "jrpg/enabled", "value": False})  # Turned off while it is shown.
+    c.check("JRPG tab: gone when jrpg/enabled goes off", c.wait_for_workspace(False))
+    c.check("JRPG tab: cannot be selected while off", c.refused("jrpg_workspace_select", {"section": "Map"}))
+    c.call("project_settings_set", {"name": "jrpg/enabled", "value": True})
+    c.check("JRPG tab: back when jrpg/enabled goes on", c.wait_for_workspace(True))
+    state = select_map()
+    c.check("JRPG tab: shown again after off and on", state.get("visible") is True, json.dumps(state))
+    logs = c.call("get_logs", {"source": "editor", "errors_only": True, "since_seq": since})["entries"]
+    c.check("JRPG tab: no editor error or warning", not logs, json.dumps(logs)[:600])
+
+
 def run(checks: Checks) -> None:
     c = checks
     # Setup creates the data once; a second run changes nothing.
@@ -182,6 +219,7 @@ def run(checks: Checks) -> None:
     second = c.call("jrpg_setup_project")
     c.check("setup: a second run changes nothing", second.get("changed") is False, json.dumps(second)[:400])
     c.check("jrpg_play_from_start: refused without a start position", c.refused("jrpg_play_from_start", {}))
+    check_workspace_tab(c)
 
     # Every database tool, undone and redone through the editor's history.
     c.round_trip(

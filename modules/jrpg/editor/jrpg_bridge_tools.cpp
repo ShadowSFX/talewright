@@ -49,6 +49,7 @@
 #include "jrpg_tile_flags.h"
 #include "jrpg_tile_palette.h"
 #include "jrpg_trait_editor.h"
+#include "jrpg_workspace_plugin.h"
 #include "jrpg_workspace_shell.h"
 
 #include "core/crypto/crypto_core.h"
@@ -319,7 +320,7 @@ void tool_workspace_select(const Dictionary &p_args, const Ref<ClaudeBridgeToolC
 		p_call->fail("The JRPG workspace is not open: turn on the project setting jrpg/enabled (or run jrpg_setup_project).");
 		return;
 	}
-	EditorInterface::get_singleton()->set_main_screen_editor("JRPG");
+	JRPGWorkspacePlugin::focus_workspace();
 	shell->select_section(section);
 	p_call->complete_data(workspace_state());
 }
@@ -398,7 +399,7 @@ JRPGDatabaseView *database_view_on(const String &p_table, int p_id, const Ref<Cl
 		p_call->fail("The JRPG workspace is not open: turn on the project setting jrpg/enabled.");
 		return nullptr;
 	}
-	EditorInterface::get_singleton()->set_main_screen_editor("JRPG");
+	JRPGWorkspacePlugin::focus_workspace();
 	shell->select_section(JRPGWorkspaceShell::SECTION_DATABASE);
 	JRPGDatabaseView *view = shell->get_database_view();
 	view->hide_dialogs();
@@ -1046,7 +1047,7 @@ void tool_db_select(const Dictionary &p_args, const Ref<ClaudeBridgeToolCall> &p
 		p_call->fail("The JRPG workspace is not open: turn on the project setting jrpg/enabled (or run jrpg_setup_project).");
 		return;
 	}
-	EditorInterface::get_singleton()->set_main_screen_editor("JRPG");
+	JRPGWorkspacePlugin::focus_workspace();
 	shell->select_section(JRPGWorkspaceShell::SECTION_DATABASE);
 	JRPGDatabaseView *view = shell->get_database_view();
 	view->hide_dialogs(); // A dialog opened for another entry would hide the new selection.
