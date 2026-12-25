@@ -70,7 +70,9 @@ public:
 		m_name = CLAMP(p_value, m_min, m_max); \
 		emit_changed(); \
 	} \
-	int get_##m_name() const { return m_name; }
+	int get_##m_name() const { \
+		return m_name; \
+	}
 
 	JRPG_RULE(crit_multiplier_bp, 10000, 100000)
 	JRPG_RULE(guard_reduction_bp, 0, 10000)

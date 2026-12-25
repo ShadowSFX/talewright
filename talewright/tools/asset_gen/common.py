@@ -8,8 +8,9 @@ in pixels, so edges get one pixel of anti-aliasing and outlines are a distance b
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 from PIL import Image

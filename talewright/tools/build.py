@@ -141,7 +141,7 @@ def main() -> int:
     log_path = LOGS / f"{stamp}-{args.profile}.log"
     errors, warnings = [], []
     env = dict(os.environ)
-    env["TALEWRIGHT_VSWHERE_SHIM"] = str(site_dir / "vswhere_vc.cmd")
+    env["TALEWRIGHT_VSWHERE_SHIM"] = str(site_dir / "vswhere_vc.bat")
     low = os.name == "nt" and os.environ.get("TALEWRIGHT_LOW_PRIORITY") == "1"
     priority = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) if low else 0
     start = time.monotonic()

@@ -7,8 +7,9 @@ preview), animated kinds with further 8 x 6 blocks to the right; wall sheets: 4 
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
 
@@ -152,7 +153,7 @@ def wood_floor_texture(name: str = "wood_floor") -> Any:
     base = ramp(tones[rows] * 0.55 + streaks * 0.3 + noise * 0.15, [(0.0, rgb("#7a4f2b")), (1.0, rgb("#b07b44"))])
     local_y = ys % 12
     base = shade(base, np.where(local_y < 1.5, 0.12, 0) + np.where(local_y > 10.5, -0.2, 0))
-    seam = (local_y < 1) | (np.abs(((xs - joints[rows]) % TILE)) < 1)
+    seam = (local_y < 1) | (np.abs((xs - joints[rows]) % TILE) < 1)
     base[seam] = base[seam] * 0.55
     return base
 

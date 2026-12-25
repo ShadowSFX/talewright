@@ -528,8 +528,8 @@
 
 /CLAUDE.md                                    @ShadowSFX
 /TALEWRIGHT.md                                @ShadowSFX
-/modules/claude_bridge/                       @ShadowSFX
-/modules/jrpg/                                @ShadowSFX
-/modules/mmo/                                 @ShadowSFX
-/plan/                                        @ShadowSFX
-/talewright/                                  @ShadowSFX
+/modules/claude_bridge/                       @ShadowSFX @godotengine/buildsystem @godotengine/documentation @godotengine/editor @godotengine/tests
+/modules/jrpg/                                @ShadowSFX @godotengine/buildsystem @godotengine/documentation @godotengine/editor @godotengine/tests
+/modules/mmo/                                 @ShadowSFX @godotengine/buildsystem @godotengine/documentation @godotengine/editor @godotengine/tests
+/plan/                                        @ShadowSFX @godotengine/buildsystem
+/talewright/                                  @ShadowSFX @godotengine/buildsystem @godotengine/tests

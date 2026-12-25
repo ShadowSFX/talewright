@@ -14,7 +14,7 @@ if os.name == "nt":
 
     # SCons defines __file__ when importing site_init.py (SCons/Script/Main.py, _load_site_scons_dir).
     _shim = os.environ.get("TALEWRIGHT_VSWHERE_SHIM") or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "vswhere_vc.cmd"
+        os.path.dirname(os.path.abspath(__file__)), "vswhere_vc.bat"
     )
     if os.path.isfile(_shim):
         vswhere_register_executable(_shim, priority="high", freeze=True)

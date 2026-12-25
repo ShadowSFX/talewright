@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run the CI static checks locally before pushing (the GitHub "Static checks" job, .github/workflows/static_checks.yml).
 
-CI runs `prek run --files <changed files>` with the repository's .pre-commit-config.yaml. This script runs the same
-hooks on the files a push would bring (default: everything that differs from origin/talewright, committed or not,
-plus untracked files), then the fork's own checks: Talewright license headers (Godot's copyright-headers hook skips
+CI runs `prek run --from-ref <head before the push>` with the repository's .pre-commit-config.yaml. This script runs
+the same hooks, at the versions that file pins, on the files a push would bring (default: everything that differs from
+origin/talewright, committed or not, plus untracked files; --from-ref would leave the last two out, hence --files),
+then the fork's own checks: Talewright license headers (Godot's copyright-headers hook skips
 the fork modules), ASCII-only narrow string literals (non-ASCII text goes in U"..." literals: String(const char *)
 reads Latin-1), no identifiers that Windows headers define as macros (far, near, ...: MinGW's builds see them, the
 local MSVC and Linux GCC checks do not), EditorFileSystem only through jrpg_editor_file_system() (its singleton dangles
@@ -11,8 +12,9 @@ once a test deletes it),
 the jrpg core include boundary, the upstream-patch ledger, clang's diagnostics on the fork's
 C++ (talewright/tools/clang_check.py; skipped when clang-tidy or compile_commands.json is missing), and clangd-tidy on
 the changed C/C++ files, as CI's "Style checks via clangd-tidy" step runs it (every file analyzed on its own, so
-headers must include what they use; any diagnostic fails, CI's default --fail-on-severity hint). Install it with
-`python -m pip install --user clangd clangd-tidy`.
+headers must include what they use; any diagnostic fails, CI's default --fail-on-severity hint). CI installs the
+latest clangd and clangd-tidy (.github/actions/clangd-tidy/action.yml), so keep them current:
+`python -m pip install --user --upgrade clangd clangd-tidy`.
 
 Usage (any directory inside the repository):
     python talewright/tools/static_checks.py            # files changed since origin/talewright
