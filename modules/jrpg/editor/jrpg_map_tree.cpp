@@ -34,6 +34,7 @@
 #include "jrpg_database_editing.h"
 #include "jrpg_map_editing.h"
 #include "jrpg_picker.h"
+#include "jrpg_spin_unit.h"
 
 #include "core/input/input_event.h"
 #include "core/object/callable_mp.h"
@@ -662,14 +663,14 @@ JRPGMapTree::JRPGMapTree() {
 	create_width->set_min(1);
 	create_width->set_max(JRPGMapData::MAX_SIDE);
 	create_width->set_value(JRPGMapData::DEFAULT_WIDTH);
-	create_width->set_suffix(TTR("cells"));
+	JRPGSpinUnit::set(create_width, "", TTR("cells"));
 	create_width->set_accessibility_name(TTR("Width"));
 	add_row(TTR("Width"), create_width);
 	create_height = memnew(SpinBox);
 	create_height->set_min(1);
 	create_height->set_max(JRPGMapData::MAX_SIDE);
 	create_height->set_value(JRPGMapData::DEFAULT_HEIGHT);
-	create_height->set_suffix(TTR("cells"));
+	JRPGSpinUnit::set(create_height, "", TTR("cells"));
 	create_height->set_accessibility_name(TTR("Height"));
 	add_row(TTR("Height"), create_height);
 	create_tileset = memnew(JRPGPicker);

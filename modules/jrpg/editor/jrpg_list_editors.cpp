@@ -33,6 +33,7 @@
 
 #include "jrpg_database_editing.h"
 #include "jrpg_picker.h"
+#include "jrpg_spin_unit.h"
 
 #include "core/object/callable_mp.h"
 #include "editor/editor_string_names.h"
@@ -522,7 +523,7 @@ void JRPGRecordDialog::_set_field(int p_field, const Variant &p_value, bool p_st
 			spin->set_allow_greater(p_stored && shown > high);
 			spin->set_min(low);
 			spin->set_max(high);
-			spin->set_suffix(percent ? String("%") : (s ? TTR(s->suffix) : String()));
+			JRPGSpinUnit::set(spin, "", percent ? String("%") : (s ? TTR(s->suffix) : String()));
 			spin->set_value_no_signal(shown);
 		} break;
 		case JRPGRecordSpecs::FIELD_ID:

@@ -32,6 +32,7 @@
 #include "jrpg_trait_editor.h"
 
 #include "jrpg_database_editing.h"
+#include "jrpg_spin_unit.h"
 
 #include "core/object/callable_mp.h"
 #include "editor/editor_string_names.h"
@@ -472,9 +473,9 @@ void JRPGTraitDialog::setup(bool p_effects) {
 			spin->set_value(p_default);
 			spin->set_custom_minimum_size(Size2(100, 0) * EDSCALE);
 			if (JRPGTraitKinds::is_percent(p_style)) {
-				spin->set_suffix("%");
+				JRPGSpinUnit::set(spin, "", "%");
 			} else if (p_style == JRPGTraitKinds::VALUE_TURNS) {
-				spin->set_suffix(TTR("turns"));
+				JRPGSpinUnit::set(spin, "", TTR("turns"));
 			}
 			spin->set_accessibility_name(vformat(TTR("%s: amount"), TTR(k.label)));
 			spin->connect(SceneStringName(value_changed), callable_mp(this, &JRPGTraitDialog::_update).unbind(1));

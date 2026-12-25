@@ -38,6 +38,7 @@
 #include "jrpg_map_canvas.h"
 #include "jrpg_map_editing.h"
 #include "jrpg_map_tree.h"
+#include "jrpg_spin_unit.h"
 #include "jrpg_tile_palette.h"
 #include "jrpg_workspace_view.h"
 
@@ -460,7 +461,7 @@ JRPGWorkspaceShell::JRPGWorkspaceShell() {
 	region_picker = memnew(SpinBox);
 	region_picker->set_min(1);
 	region_picker->set_max(255);
-	region_picker->set_prefix(TTR("Region"));
+	JRPGSpinUnit::set(region_picker, TTR("Region"), "");
 	region_picker->set_custom_minimum_size(Size2(120, 0) * EDSCALE); // The prefix and three digits.
 	region_picker->set_tooltip_text(TTR("The region ID the tools paint, 1-255. Regions limit encounters and map rules to areas."));
 	region_picker->set_accessibility_name(TTR("Region"));
