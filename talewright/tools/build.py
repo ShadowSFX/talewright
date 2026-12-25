@@ -16,6 +16,11 @@ Options:
 It stops processes whose executable lives in bin/ (they lock the output on Windows, LNK1104), streams the
 SCons output to talewright/build_logs/<time>-<profile>.log, prints a summary (duration, exit code, errors,
 warnings) and exits with SCons' exit code.
+
+Environment, for builds that share the machine or its caches (agents in worktrees of their own):
+    TALEWRIGHT_CACHE   folder for the SCons cache and build_deps/ shared by every checkout (default: each one's bin/)
+    TALEWRIGHT_JOBS    default for -j
+    TALEWRIGHT_LOW_PRIORITY=1  run the compiler below normal priority
 """
 
 from __future__ import annotations
@@ -100,7 +105,7 @@ def main() -> int:
         argv, extra = argv[:i], argv[i + 1 :]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("profile", choices=sorted(PROFILES))
-    ap.add_argument("-j", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("-j", type=int, default=int(os.environ.get("TALEWRIGHT_JOBS") or os.cpu_count() or 4))
     ap.add_argument("--no-kill", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
@@ -113,8 +118,9 @@ def main() -> int:
     # platform/windows/detect.py:206-209 only looks there under the same condition; pin the path so builds
     # behave the same from Git Bash and PowerShell.
     # SCons cache (SConstruct:300-301) so switching between vanilla and full builds reuses objects.
-    cmd += [f"cache_path={(ROOT / 'bin' / 'scons_cache').as_posix()}", "cache_limit=40"]
-    accesskit = ROOT / "bin" / "build_deps" / "accesskit"
+    shared = Path(os.environ.get("TALEWRIGHT_CACHE") or BIN)
+    cmd += [f"cache_path={(shared / 'scons_cache').as_posix()}", "cache_limit=40"]
+    accesskit = shared / "build_deps" / "accesskit"
     if accesskit.is_dir():
         cmd.append(f"accesskit_sdk_path={accesskit.as_posix()}")
     cmd += extra
@@ -136,6 +142,8 @@ def main() -> int:
     errors, warnings = [], []
     env = dict(os.environ)
     env["TALEWRIGHT_VSWHERE_SHIM"] = str(site_dir / "vswhere_vc.cmd")
+    low = os.name == "nt" and os.environ.get("TALEWRIGHT_LOW_PRIORITY") == "1"
+    priority = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) if low else 0
     start = time.monotonic()
     with log_path.open("w", encoding="utf-8", errors="replace", newline="\n") as log:
         log.write("command: " + " ".join(cmd) + "\n")
@@ -148,6 +156,7 @@ def main() -> int:
             text=True,
             encoding="utf-8",
             errors="replace",
+            creationflags=priority,
         )
         assert proc.stdout is not None
         for line in proc.stdout:

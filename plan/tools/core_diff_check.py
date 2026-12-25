@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Fail if any upstream (core Godot) file differs from 4.7.2-stable without being listed in plan/UPSTREAM_PATCHES.md.
+"""Fail if any upstream (core Godot) file differs from the release the fork stands on (plan/upstream_base.txt) without
+being listed in plan/UPSTREAM_PATCHES.md.
 
 Allowed without listing: Talewright-owned paths (modules/jrpg, modules/mmo, modules/claude_bridge, talewright/, plan/,
 CLAUDE.md, TALEWRIGHT.md). Any other changed path must appear (backticked) in the "File(s)" column of the ledger table.
 Renames are not detected as such (`--no-renames`): moving an upstream file into an owned directory reports the
 upstream path as deleted, so it must be listed too. Paths are read NUL-separated, so spaces in names are safe.
-Usage: python plan/tools/core_diff_check.py [--base 4.7.2-stable] [--root DIR]
+Usage: python plan/tools/core_diff_check.py [--base TAG] [--root DIR]
 """
 
 from __future__ import annotations
@@ -26,7 +27,13 @@ OWNED = (
     "CLAUDE.md",
     "TALEWRIGHT.md",
 )
+BASE_FILE = "plan/upstream_base.txt"  # written by talewright/tools/upstream_sync.py
 TABLE_HEADER = re.compile(r"^\|\s*#\s*\|\s*File\(s\)\s*\|")
+
+
+def upstream_base(root: Path) -> str:
+    """The upstream tag (or commit) the fork stands on."""
+    return (root / BASE_FILE).read_text(encoding="utf-8").strip()
 
 
 def git_paths(root: Path, *cmd: str) -> list[str]:
@@ -54,11 +61,11 @@ def ledger_paths(text: str) -> set[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="4.7.2-stable")
+    ap.add_argument("--base", help="upstream tag to compare with (default: plan/upstream_base.txt)")
     ap.add_argument("--root", default=str(ROOT), help="repository to check (default: this checkout)")
     args = ap.parse_args()
     root = Path(args.root)
-    changed = git_paths(root, "diff", "--name-only", "--no-renames", "-z", args.base, "--")
+    changed = git_paths(root, "diff", "--name-only", "--no-renames", "-z", args.base or upstream_base(root), "--")
     untracked = git_paths(root, "ls-files", "--others", "--exclude-standard", "-z")
     listed = ledger_paths((root / "plan" / "UPSTREAM_PATCHES.md").read_text(encoding="utf-8"))
     core = sorted(p for p in set(changed) | set(untracked) if not p.startswith(OWNED))

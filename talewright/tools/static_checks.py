@@ -16,7 +16,7 @@ headers must include what they use; any diagnostic fails, CI's default --fail-on
 
 Usage (any directory inside the repository):
     python talewright/tools/static_checks.py            # files changed since origin/talewright
-    python talewright/tools/static_checks.py --all      # every file the fork adds or changes vs 4.7.2-stable
+    python talewright/tools/static_checks.py --all      # every file the fork adds or changes vs its upstream base
     python talewright/tools/static_checks.py --base REF # files changed since REF
     python talewright/tools/static_checks.py --allow-skips  # accept skipped clang checks (tools missing)
 Requires prek (`python -m pip install --user prek`). Hooks such as codespell and ruff rewrite files: the script lists
@@ -198,12 +198,13 @@ def main() -> int:
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--all", action="store_true", help="check every file that differs from 4.7.2-stable")
+    ap.add_argument("--all", action="store_true", help="check every file that differs from the upstream base")
     ap.add_argument("--base", default="origin/talewright")
     ap.add_argument("--allow-skips", action="store_true", help="pass even when a check could not run")
     args = ap.parse_args()
     root = repo_root()
-    files = changed_files(root, "4.7.2-stable" if args.all else args.base)
+    base = (root / "plan" / "upstream_base.txt").read_text(encoding="utf-8").strip()
+    files = changed_files(root, base if args.all else args.base)
     if not files:
         print("no changed files")
         return 0
