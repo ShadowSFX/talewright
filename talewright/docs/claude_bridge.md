@@ -65,7 +65,7 @@ by the editor. Exit codes: 0 ok, 1 the tool reported an error, 2 transport/proto
 | `editor_node_get` / `editor_node_set` | Read / write (undoable) node properties in the edited scene |
 | `editor_open_scene` / `editor_save_scene` | Open / save scenes |
 | `editor_select` | Select nodes and show them in the inspector |
-| `editor_set_main_screen` | Switch 2D / 3D / Script / Game / plugin screens |
+| `editor_set_main_screen` | Switch 2D / 3D / Script / Game / Asset Store / plugin screens (exact, case-sensitive names; an unknown one fails). Returns `requested` and `shown`, the screen really on display: they differ when the requested one is disabled (editor feature profile), floats in its own window or hands the screen back (Game, while the game runs floating). A game started from the editor takes over the Game dock when it is embedded there, so `shown` can change between calls |
 | `editor_undo_redo` | Undo or redo the last editor action |
 | `editor_rescan` | Rescan project files (the editor otherwise rescans only on focus) |
 | `editor_screenshot` | Window, main screen, 2D or 3D viewport capture |
@@ -151,6 +151,10 @@ The map tools are enough to build and play a map without touching the editor (ta
 - *connection.json not found*: the editor is not running for that project or `claude_bridge/enabled` is off.
 - *Screenshots fail*: headless editors and minimized windows cannot render; viewport captures need the viewport
   visible (`editor_set_main_screen`).
+- *The main screen changed after `run_project`*: a game started from the editor now takes over the Game dock. 4.8
+  embeds it there by default (4.7.2 opened it in a floating window), so switch back before capturing `viewport_2d` or
+  `viewport_3d`. It stays in its own window when embedding is off or unavailable (an editor in single-window mode).
+  Stopping the game returns to the previous screen if Game is still shown.
 - *Game tools say the game is not connected*: call `run_project`, then poll `run_status` until `debugger_connected`.
 - *Port changed*: another program holds 47700; read the port from `connection.json`.
 

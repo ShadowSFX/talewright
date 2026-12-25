@@ -44,8 +44,11 @@
 #include "core/version.h"
 #include "editor/debugger/editor_debugger_node.h"
 #include "editor/debugger/script_editor_debugger.h"
+#include "editor/docks/editor_dock.h"
+#include "editor/docks/editor_dock_manager.h"
 #include "editor/editor_data.h"
 #include "editor/editor_interface.h"
+#include "editor/editor_main_screen.h"
 #include "editor/editor_node.h"
 #include "editor/editor_undo_redo_manager.h"
 #include "editor/file_system/editor_file_system.h"
@@ -765,9 +768,19 @@ static void _tool_set_main_screen(const Dictionary &p_args, const Ref<ClaudeBrid
 		p_call->fail("name is required (e.g. \"2D\", \"3D\", \"Script\", \"Game\").");
 		return;
 	}
-	EditorInterface::get_singleton()->set_main_screen_editor(name);
+	EditorDock *dock = EditorInterface::get_singleton()->get_dock_by_name(name);
+	if (!dock || !dock->get_available_layouts().has_flag(EditorDock::DOCK_LAYOUT_MAIN_SCREEN)) {
+		p_call->fail(vformat("There is no main screen named \"%s\" (names are case-sensitive).", name));
+		return;
+	}
+	// Forced, as EditorInterface::set_main_screen_editor does: a screen may refuse to be switched away from.
+	EditorDockManager::get_singleton()->force_focus_dock(dock);
+	// Not always the requested one: it may be disabled, floating, or hand the screen back (Game does while the game
+	// runs in its own window).
+	const EditorDock *shown = Object::cast_to<EditorDock>(EditorNode::get_editor_main_screen()->get_current_tab_control());
 	Dictionary out;
 	out["requested"] = name;
+	out["shown"] = shown ? shown->get_display_title() : String();
 	p_call->complete_data(out);
 }
 
@@ -1011,7 +1024,7 @@ void register_editor_tools(ClaudeBridgeMCP &r_mcp, ClaudeBridgePlugin *p_plugin)
 	p["name"] = _prop("string", "Main screen to show: \"2D\", \"3D\", \"Script\", \"Game\", \"Asset Store\" or a plugin's main screen name.");
 	req.clear();
 	req.push_back("name");
-	_add(r_mcp, "editor_set_main_screen", "Switch main screen", "Switches the editor's main screen (needed before capturing viewport_2d/viewport_3d, which only render while visible).", p, req, &_tool_set_main_screen, false, p_plugin);
+	_add(r_mcp, "editor_set_main_screen", "Switch main screen", "Switches the editor's main screen (needed before capturing viewport_2d/viewport_3d, which only render while visible). Returns \"shown\", the screen really on display, which can differ from the requested one; an unknown name fails.", p, req, &_tool_set_main_screen, false, p_plugin);
 
 	p.clear();
 	p["action"] = _prop("string", "\"undo\" or \"redo\".");

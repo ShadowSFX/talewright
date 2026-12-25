@@ -364,13 +364,13 @@ void ClaudeBridgePlugin::_on_frame_post_draw() {
 		} else {
 			img = _capture_viewport(get_tree()->get_root());
 			if (img.is_valid() && req.target == "main_screen") {
-				Control *main_control = EditorNode::get_editor_main_screen()->get_control();
-				if (main_control) {
-					const Rect2i rect = Rect2i(main_control->get_global_rect()).intersection(Rect2i(Point2i(), img->get_size()));
-					if (rect.has_area()) {
-						img = img->get_region(rect);
-					}
+				// The dock container itself: its deprecated get_control() is a hidden stand-in with no area.
+				const Rect2i rect = Rect2i(EditorNode::get_editor_main_screen()->get_global_rect()).intersection(Rect2i(Point2i(), img->get_size()));
+				if (!rect.has_area()) {
+					req.call->fail("The main screen has no visible area to capture.");
+					continue;
 				}
+				img = img->get_region(rect);
 			}
 		}
 		ClaudeBridgeTools::complete_with_image(req.call, img, "editor-" + req.target, req.max_width, req.include_image);
