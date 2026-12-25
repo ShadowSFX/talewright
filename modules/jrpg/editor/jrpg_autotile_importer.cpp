@@ -33,15 +33,15 @@
 
 #include "core/io/image.h"
 #include "core/object/class_db.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/texture.h"
 
 #include "modules/jrpg/core/jrpg_autotile.h"
 #include "modules/jrpg/core/jrpg_misc_data.h"
+#include "modules/tilemap/tile_set.h"
 
 namespace {
 
-// Spec 05 neighbor bits to Godot's peering bits of square tiles (scene/resources/2d/tile_set.h:218-235).
+// Spec 05 neighbor bits to Godot's peering bits of square tiles (modules/tilemap/tile_set.h:218-235).
 struct Peering {
 	int bit;
 	TileSet::CellNeighbor neighbor;
@@ -211,7 +211,7 @@ Error JRPGAutotileImporter::import_sheet(const Ref<TileSet> &p_tileset, const Re
 			const Vector2i coords = blob ? JRPGAutotile::get_blob_cell(shape) : JRPGAutotile::get_wall_cell(shape);
 			source->create_tile(coords);
 			if (frames > 1) {
-				// Frame f lies in block f, to the right (scene/resources/2d/tile_set.cpp:5305).
+				// Frame f lies in block f, to the right (modules/tilemap/tile_set.cpp:5300).
 				source->set_tile_animation_columns(coords, frames);
 				source->set_tile_animation_separation(coords, Vector2i(block.x - 1, 0));
 				source->set_tile_animation_frames_count(coords, frames);

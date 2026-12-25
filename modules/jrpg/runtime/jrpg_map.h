@@ -45,7 +45,7 @@ class TileSet;
 
 // The root of a map scene (spec 05, D-006): holds the map's JRPGMapData as a built-in sub-resource, so map edits
 // follow the scene's own undo history and save with it, and draws it. For each of the four data layers it builds two
-// internal TileMapLayers (INTERNAL_MODE_FRONT, as TileMap builds its layers, scene/2d/tile_map.cpp:272): tiles drawn
+// internal TileMapLayers (INTERNAL_MODE_FRONT, as TileMap builds its layers, modules/tilemap/tile_map.cpp:272): tiles drawn
 // below characters (z 0) and overhead tiles (z 2; characters use z 1). Autotile and wall cells show the shape
 // JRPGAutotileResolver picks; a paint re-resolves only the cells around it. The map's quarter shadows draw between the
 // ground layers and the objects (an internal node, task 8.4.3.1). Users may add any other node under it.

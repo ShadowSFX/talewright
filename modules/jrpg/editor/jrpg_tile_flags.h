@@ -74,7 +74,7 @@ public:
 	};
 	struct FieldInfo {
 		const char *key; // "pass", "no_entry", ...: the bridge tools' names.
-		const char *label; // "Passage", "Entry Sides", ...: marked for translation (TTRC), shown through TTRGET.
+		const char *label; // "Passage", "Entry Sides", ...: marked for translation (TTRC), shown through TTR.
 		int mask; // The field's bits in the word.
 		int shift; // Value = (word & mask) >> shift.
 		int max; // Largest value: 2 for passage, 15 for side masks and the terrain tag, 1 for the others.

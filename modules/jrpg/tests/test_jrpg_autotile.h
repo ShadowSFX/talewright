@@ -39,11 +39,11 @@
 
 #ifdef TOOLS_ENABLED
 #include "core/io/image.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/image_texture.h"
 
 #include "modules/jrpg/core/jrpg_misc_data.h"
 #include "modules/jrpg/editor/jrpg_autotile_importer.h"
+#include "modules/tilemap/tile_set.h"
 #endif // TOOLS_ENABLED
 
 namespace TestJRPGAutotile {

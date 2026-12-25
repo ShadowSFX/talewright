@@ -45,8 +45,8 @@
 #include "scene/gui/color_rect.h"
 #include "scene/main/canvas_layer.h"
 #include "scene/main/viewport.h"
+#include "scene/resources/audio/audio_stream.h"
 #include "scene/resources/packed_scene.h"
-#include "servers/audio/audio_stream.h"
 
 #include "modules/jrpg/core/jrpg_actor_data.h"
 #include "modules/jrpg/core/jrpg_audio_cue.h"

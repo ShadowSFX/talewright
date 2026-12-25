@@ -35,14 +35,14 @@
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
 #include "core/templates/hash_set.h"
-#include "scene/2d/tile_map_layer.h"
-#include "scene/resources/2d/tile_set.h"
 
 #include "modules/jrpg/core/jrpg_autotile.h"
 #include "modules/jrpg/core/jrpg_autotile_resolver.h"
 #include "modules/jrpg/core/jrpg_database.h"
 #include "modules/jrpg/core/jrpg_misc_data.h"
 #include "modules/jrpg/core/jrpg_table.h"
+#include "modules/tilemap/tile_map_layer.h"
+#include "modules/tilemap/tile_set.h"
 
 void JRPGMap::set_map_data(const Ref<JRPGMapData> &p_data) {
 	if (map_data == p_data) {

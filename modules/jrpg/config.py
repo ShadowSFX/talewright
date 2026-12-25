@@ -1,7 +1,12 @@
 def can_build(env, platform):
     # Talewright: the JRPG runtime ships in export templates; editor-only code lives in editor/ and is compiled only
     # when env.editor_build (see SCsub). Layout and boundaries: plan/specs/01_module_layout.md (D-004).
-    return True
+    # Maps draw through TileMapLayer, a module since 4.8: the dependency disables jrpg when tilemap is turned off (it
+    # does not ask tilemap's can_build, so disable_2d is repeated here). It does not order registration: modules still
+    # initialize by name (modules/modules_builders.py:16), jrpg before tilemap, so nothing jrpg registers may need a
+    # tilemap class in ClassDB until every module of that level is in.
+    env.module_add_dependencies("jrpg", ["tilemap"])
+    return not env["disable_2d"]
 
 
 def configure(env):

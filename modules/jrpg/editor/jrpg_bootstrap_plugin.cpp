@@ -91,7 +91,7 @@ void JRPGBootstrapPlugin::_notification(int p_what) {
 			ProjectSettings::get_singleton()->connect("settings_changed", callable_mp(this, &JRPGBootstrapPlugin::_on_project_settings_changed));
 			setup_dialog = memnew(JRPGSetupDialog);
 			EditorInterface::get_singleton()->get_base_control()->add_child(setup_dialog);
-			add_tool_menu_item(TTRGET(SETUP_MENU_ITEM), callable_mp_static(&JRPGSetupDialog::run_setup));
+			add_tool_menu_item(TTR(SETUP_MENU_ITEM), callable_mp_static(&JRPGSetupDialog::run_setup));
 			inspector_plugin.instantiate();
 			add_inspector_plugin(inspector_plugin);
 			add_undo_redo_inspector_hook_callback(callable_mp_static(&JRPGMapEditing::add_inspector_undo));
@@ -106,7 +106,7 @@ void JRPGBootstrapPlugin::_notification(int p_what) {
 			// with it.
 			ProjectSettings::get_singleton()->disconnect("settings_changed", callable_mp(this, &JRPGBootstrapPlugin::_on_project_settings_changed));
 			jrpg_editor_file_system()->disconnect("resources_reload", callable_mp(database_editing, &JRPGDatabaseEditing::forget_unsaved));
-			remove_tool_menu_item(TTRGET(SETUP_MENU_ITEM));
+			remove_tool_menu_item(TTR(SETUP_MENU_ITEM));
 			remove_inspector_plugin(inspector_plugin);
 			inspector_plugin.unref();
 			remove_undo_redo_inspector_hook_callback(callable_mp_static(&JRPGMapEditing::add_inspector_undo));

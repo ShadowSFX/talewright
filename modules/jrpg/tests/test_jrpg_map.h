@@ -35,10 +35,8 @@
 
 #include "core/io/image.h"
 #include "core/io/resource_saver.h"
-#include "scene/2d/tile_map_layer.h"
 #include "scene/main/scene_tree.h"
 #include "scene/main/window.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/image_texture.h"
 #include "tests/test_macros.h"
 #include "tests/test_utils.h"
@@ -53,6 +51,8 @@
 #include "modules/jrpg/editor/jrpg_map_editing.h"
 #include "modules/jrpg/editor/jrpg_project_setup.h"
 #include "modules/jrpg/runtime/jrpg_map.h"
+#include "modules/tilemap/tile_map_layer.h"
+#include "modules/tilemap/tile_set.h"
 
 namespace TestJRPGMap {
 

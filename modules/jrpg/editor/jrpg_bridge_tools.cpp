@@ -67,7 +67,6 @@
 #include "main/main.h"
 #include "scene/main/scene_tree.h"
 #include "scene/main/viewport.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/atlas_texture.h"
 #include "scene/resources/sprite_frames.h"
 #include "scene/resources/texture.h"
@@ -89,6 +88,7 @@
 #include "modules/jrpg/core/jrpg_types_data.h"
 #include "modules/jrpg/runtime/jrpg_map.h"
 #include "modules/jrpg/runtime/jrpg_map_files.h"
+#include "modules/tilemap/tile_set.h"
 
 namespace {
 

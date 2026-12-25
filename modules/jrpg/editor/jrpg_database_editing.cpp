@@ -47,7 +47,6 @@
 #include "core/object/class_db.h"
 #include "editor/editor_undo_redo_manager.h"
 #include "editor/file_system/editor_file_system.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/packed_scene.h"
 #include "scene/resources/texture.h"
 
@@ -56,6 +55,7 @@
 #include "modules/jrpg/core/jrpg_map_list.h"
 #include "modules/jrpg/core/jrpg_misc_data.h"
 #include "modules/jrpg/core/jrpg_reference_scanner.h"
+#include "modules/tilemap/tile_set.h"
 
 JRPGDatabaseEditing *JRPGDatabaseEditing::singleton = nullptr;
 
@@ -621,7 +621,7 @@ Error JRPGDatabaseEditing::set_tile_flags(int p_tileset_id, const PackedInt32Arr
 		return OK;
 	}
 	const JRPGTileFlags::Field field = JRPGTileFlags::find_field(p_mask);
-	const String what = field == JRPGTileFlags::FIELD_MAX ? TTR("Tile Flags") : TTRGET(JRPGTileFlags::get_field(field).label);
+	const String what = field == JRPGTileFlags::FIELD_MAX ? TTR("Tile Flags") : TTR(JRPGTileFlags::get_field(field).label);
 	const String name = seen.size() == 1 ? vformat(TTR("Set %s of Tile %d"), what, p_indexes[0]) : vformat(TTR("Set %s of %d Tiles"), what, seen.size());
 	undo_redo->create_action_for_history(name, EditorUndoRedoManager::GLOBAL_HISTORY);
 	undo_redo->force_fixed_history(); // A TileSet saved inside a scene would otherwise route to that scene's history.
@@ -684,7 +684,7 @@ Error JRPGDatabaseEditing::add_tile_sheet(int p_tileset_id, const String &p_text
 	undo_redo->create_action_for_history(vformat(TTR("Add Tile Sheet \"%s\""), p_name.strip_edges()), EditorUndoRedoManager::GLOBAL_HISTORY);
 	undo_redo->force_fixed_history(); // The database entry and the TileSet in one action, whatever their files.
 	// Redo: the terrain before the source, so its tiles keep their terrain peering bits
-	// (scene/resources/2d/tile_set.cpp:5972-5976).
+	// (modules/tilemap/tile_set.cpp:5961-5965).
 	if (terrain_set >= 0) {
 		if (new_set) {
 			undo_redo->add_do_method(tileset.ptr(), "add_terrain_set", terrain_set);

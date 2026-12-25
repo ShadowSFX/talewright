@@ -424,7 +424,7 @@ String format_field(const Field &p_field, const Dictionary &p_row, const Ref<JRP
 			return JRPGPicker::id_text(p_database, get_target(p_field, p_row), int64_t(p_row.get(p_field.key, p_field.default_value)));
 		case FIELD_ENUM: {
 			const int index = p_row.get(p_field.key, p_field.default_value);
-			return (index >= 0 && index < p_field.options.size()) ? TTRGET(p_field.options[index]) : vformat(TTR("%d (unknown)"), index);
+			return (index >= 0 && index < p_field.options.size()) ? TTR(p_field.options[index]) : vformat(TTR("%d (unknown)"), index);
 		}
 		case FIELD_STRING:
 			return p_row.get(p_field.key, String());
@@ -522,7 +522,7 @@ void JRPGRecordDialog::_set_field(int p_field, const Variant &p_value, bool p_st
 			spin->set_allow_greater(p_stored && shown > high);
 			spin->set_min(low);
 			spin->set_max(high);
-			spin->set_suffix(percent ? String("%") : (s ? TTRGET(s->suffix) : String()));
+			spin->set_suffix(percent ? String("%") : (s ? TTR(s->suffix) : String()));
 			spin->set_value_no_signal(shown);
 		} break;
 		case JRPGRecordSpecs::FIELD_ID:
@@ -580,13 +580,13 @@ void JRPGRecordDialog::_apply_shapes() {
 		const JRPGRecordSpecs::Shape *s = _shape(i);
 		const bool used = !s || !String(s->label).is_empty(); // An unknown condition shows the plain value.
 		const bool id = s && s->type == JRPGRecordSpecs::FIELD_ID;
-		labels[i]->set_text(TTRGET(s ? s->label : f.label));
+		labels[i]->set_text(TTR(s ? s->label : f.label));
 		labels[i]->set_visible(used);
 		controls[i]->get_parent_control()->set_visible(used);
 		controls[i]->set_visible(!id);
 		shape_pickers[i]->set_visible(id);
-		controls[i]->set_accessibility_name(TTRGET(s ? s->label : f.label));
-		shape_pickers[i]->set_accessibility_name(TTRGET(s ? s->label : f.label));
+		controls[i]->set_accessibility_name(TTR(s ? s->label : f.label));
+		shape_pickers[i]->set_accessibility_name(TTR(s ? s->label : f.label));
 	}
 	reset_size();
 }
@@ -632,7 +632,7 @@ void JRPGRecordDialog::setup(const JRPGRecordSpecs::Spec *p_spec) {
 	for (int i = 0; i < spec->fields.size(); i++) {
 		const JRPGRecordSpecs::Field &f = spec->fields[i];
 		Label *label = memnew(Label);
-		label->set_text(TTRGET(f.label));
+		label->set_text(TTR(f.label));
 		grid->add_child(label);
 		labels.push_back(label);
 		Control *control = nullptr;
@@ -663,7 +663,7 @@ void JRPGRecordDialog::setup(const JRPGRecordSpecs::Spec *p_spec) {
 				options->set_clip_text(true);
 				options->set_fit_to_longest_item(false);
 				for (const char *option : f.options) {
-					options->add_item(TTRGET(option));
+					options->add_item(TTR(option));
 				}
 				options->connect(SceneStringName(item_selected), callable_mp(this, &JRPGRecordDialog::_field_changed).bind(i).unbind(1));
 				control = options;
@@ -681,7 +681,7 @@ void JRPGRecordDialog::setup(const JRPGRecordSpecs::Spec *p_spec) {
 		}
 		control->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 		control->set_custom_minimum_size(Size2(220, 0) * EDSCALE);
-		control->set_accessibility_name(TTRGET(f.label));
+		control->set_accessibility_name(TTR(f.label));
 		HBoxContainer *cell = memnew(HBoxContainer); // Holds the field's control, and a shaped field's picker.
 		cell->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 		grid->add_child(cell);
@@ -714,7 +714,7 @@ void JRPGRecordDialog::popup_for(const Dictionary &p_row) {
 			_set_field(i, row.get(spec->fields[i].key, spec->fields[i].default_value), stored);
 		}
 	}
-	set_title(vformat(stored ? TTR("Edit %s") : TTR("Add %s"), TTRGET(spec->noun)));
+	set_title(vformat(stored ? TTR("Edit %s") : TTR("Add %s"), TTR(spec->noun)));
 	set_ok_button_text(stored ? TTR("Apply") : TTR("Add"));
 	popup_centered(Size2(420, 0) * EDSCALE);
 }
@@ -747,7 +747,7 @@ PackedStringArray JRPGEditorPropertyRecords::_get_columns() const {
 	PackedStringArray columns;
 	for (const JRPGRecordSpecs::Field &f : spec->fields) {
 		if (f.in_list) {
-			columns.push_back(TTRGET(f.label));
+			columns.push_back(TTR(f.label));
 		}
 	}
 	return columns;
@@ -771,7 +771,7 @@ void JRPGEditorPropertyRecords::_popup_row_editor(const Dictionary &p_row) {
 void JRPGEditorPropertyRecords::setup(const JRPGRecordSpecs::Spec *p_spec) {
 	spec = p_spec;
 	dialog->setup(spec);
-	_setup_list(vformat(TTR("Add %s"), TTRGET(spec->noun)), TTRGET(spec->empty_text));
+	_setup_list(vformat(TTR("Add %s"), TTR(spec->noun)), TTR(spec->empty_text));
 }
 
 JRPGEditorPropertyRecords::JRPGEditorPropertyRecords() {

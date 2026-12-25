@@ -33,10 +33,10 @@
 
 #include "core/io/resource_loader.h"
 #include "core/object/class_db.h"
-#include "scene/resources/2d/tile_set.h"
 
 #include "modules/jrpg/core/jrpg_autotile.h"
 #include "modules/jrpg/core/jrpg_misc_data.h"
+#include "modules/tilemap/tile_set.h"
 
 namespace {
 

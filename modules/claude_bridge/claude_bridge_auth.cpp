@@ -84,9 +84,7 @@ int ClaudeBridgeAuth::check(const ClaudeBridgeHTTPRequest &p_request, const Stri
 
 String ClaudeBridgeAuth::generate_token() {
 	uint8_t bytes[32];
-	CryptoCore::RandomGenerator rng;
-	ERR_FAIL_COND_V_MSG(rng.init() != OK, String(), "Claude bridge: cannot initialize the random generator.");
-	ERR_FAIL_COND_V_MSG(rng.get_random_bytes(bytes, sizeof(bytes)) != OK, String(), "Claude bridge: cannot generate a token.");
+	ERR_FAIL_COND_V_MSG(CryptoCore::generate_random(bytes, sizeof(bytes)) != OK, String(), "Claude bridge: cannot generate a token.");
 	return String::hex_encode_buffer(bytes, sizeof(bytes));
 }
 

@@ -41,8 +41,7 @@
 #include "scene/gui/control.h"
 #include "scene/main/scene_tree.h"
 #include "scene/main/window.h"
-#include "scene/resources/2d/tile_set.h"
-#include "scene/resources/audio_stream_wav.h"
+#include "scene/resources/audio/audio_stream_wav.h"
 #include "scene/resources/image_texture.h"
 #include "scene/resources/packed_scene.h"
 #include "servers/audio/audio_driver_dummy.h"
@@ -65,6 +64,7 @@
 #include "modules/jrpg/runtime/jrpg_player.h"
 #include "modules/jrpg/runtime/jrpg_scene_manager.h"
 #include "modules/jrpg/tests/jrpg_test_warnings.h"
+#include "modules/tilemap/tile_set.h"
 
 namespace TestJRPGSceneManager {
 

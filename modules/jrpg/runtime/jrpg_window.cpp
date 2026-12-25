@@ -40,10 +40,10 @@
 #include "core/object/class_db.h"
 #include "scene/audio/audio_stream_player.h"
 #include "scene/main/viewport.h"
+#include "scene/resources/audio/audio_stream.h"
 #include "scene/resources/image_texture.h"
 #include "scene/theme/theme_db.h"
 #include "servers/audio/audio_server.h"
-#include "servers/audio/audio_stream.h"
 #include "servers/rendering/rendering_server.h"
 
 #include "modules/jrpg/core/jrpg_audio_cue.h"

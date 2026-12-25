@@ -38,7 +38,6 @@
 #include "core/io/image.h"
 #include "core/io/resource_loader.h"
 #include "core/io/resource_saver.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/image_texture.h"
 #include "tests/test_macros.h"
 #include "tests/test_utils.h"
@@ -51,6 +50,7 @@
 #include "modules/jrpg/editor/jrpg_database_editing.h"
 #include "modules/jrpg/editor/jrpg_project_setup.h"
 #include "modules/jrpg/editor/jrpg_tile_flags.h"
+#include "modules/tilemap/tile_set.h"
 
 namespace TestJRPGTileFlags {
 

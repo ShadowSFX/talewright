@@ -373,7 +373,7 @@ JRPGWorkspaceShell::JRPGWorkspaceShell() {
 	add_child(top);
 	tabs = memnew(TabBar);
 	for (int i = 0; i < SECTION_MAX; i++) {
-		tabs->add_tab(TTRGET(SECTION_NAMES[i]));
+		tabs->add_tab(TTR(SECTION_NAMES[i]));
 	}
 	tabs->set_h_size_flags(SIZE_EXPAND_FILL);
 	tabs->set_clip_tabs(false);

@@ -52,7 +52,7 @@ namespace {
 
 using namespace JRPGTraits;
 
-// Labels are editor text (TTRC marks them for translation; TTRGET translates at use).
+// Labels are editor text (TTRC marks them for translation; TTR translates at use).
 const char *const TRAIT_TABS[] = { TTRC("Rates"), TTRC("Parameters"), TTRC("Attack"), TTRC("Skills"), TTRC("Equipment"), TTRC("Other") };
 const char *const EFFECT_TABS[] = { TTRC("Recover"), TTRC("States"), TTRC("Parameters"), TTRC("Other") };
 const char *const PARAMS[] = { TTRC("Max HP"), TTRC("Max MP"), TTRC("Attack"), TTRC("Defense"), TTRC("Magic Attack"), TTRC("Magic Defense"), TTRC("Agility"), TTRC("Luck") };
@@ -208,11 +208,11 @@ PackedStringArray get_tabs(bool p_effects) {
 	PackedStringArray tabs;
 	if (p_effects) {
 		for (const char *title : EFFECT_TABS) {
-			tabs.push_back(TTRGET(title));
+			tabs.push_back(TTR(title));
 		}
 	} else {
 		for (const char *title : TRAIT_TABS) {
-			tabs.push_back(TTRGET(title));
+			tabs.push_back(TTR(title));
 		}
 	}
 	return tabs;
@@ -253,7 +253,7 @@ Array get_choices(DataSource p_source, const Ref<JRPGDatabase> &p_database) {
 	}
 	const Vector<const char *> labels = fixed_labels(p_source);
 	for (int i = 0; i < labels.size(); i++) {
-		add(i, TTRGET(labels[i]));
+		add(i, TTR(labels[i]));
 	}
 	return choices;
 }
@@ -262,7 +262,7 @@ String get_choice_text(DataSource p_source, int p_id, const Ref<JRPGDatabase> &p
 	const String target = database_target(p_source);
 	if (target.is_empty()) {
 		const Vector<const char *> labels = fixed_labels(p_source);
-		return (p_id >= 0 && p_id < labels.size()) ? TTRGET(labels[p_id]) : vformat(TTR("%d (unknown)"), p_id);
+		return (p_id >= 0 && p_id < labels.size()) ? TTR(labels[p_id]) : vformat(TTR("%d (unknown)"), p_id);
 	}
 	if (p_database.is_null()) {
 		return vformat("%04d", p_id);
@@ -325,7 +325,7 @@ PackedStringArray describe(bool p_effects, const Dictionary &p_entry, const Ref<
 	if (k->value2 != VALUE_NONE) {
 		parts.push_back(format_value(k->value2, int64_t(p_entry.get("value2", 0))));
 	}
-	return PackedStringArray({ TTRGET(k->label), String(" ").join(parts) });
+	return PackedStringArray({ TTR(k->label), String(" ").join(parts) });
 }
 
 Dictionary make_default(bool p_effects, int p_code) {
@@ -439,7 +439,7 @@ void JRPGTraitDialog::setup(bool p_effects) {
 		HBoxContainer *line = memnew(HBoxContainer);
 		pages[k.tab]->add_child(line);
 		row.radio = memnew(CheckBox);
-		row.radio->set_text(TTRGET(k.label));
+		row.radio->set_text(TTR(k.label));
 		row.radio->set_button_group(group);
 		row.radio->set_custom_minimum_size(Size2(150, 0) * EDSCALE);
 		row.radio->connect(SceneStringName(toggled), callable_mp(this, &JRPGTraitDialog::_update).unbind(1));
@@ -452,7 +452,7 @@ void JRPGTraitDialog::setup(bool p_effects) {
 			row.data->set_search_bar_enabled(true);
 			row.data->set_search_bar_min_item_count(10);
 			row.data->set_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED); // Entry names are project data.
-			row.data->set_accessibility_name(vformat(TTR("%s: entry"), TTRGET(k.label)));
+			row.data->set_accessibility_name(vformat(TTR("%s: entry"), TTR(k.label)));
 			row.data->connect(SceneStringName(item_selected), callable_mp(this, &JRPGTraitDialog::_update).unbind(1));
 			line->add_child(row.data);
 		}
@@ -476,7 +476,7 @@ void JRPGTraitDialog::setup(bool p_effects) {
 			} else if (p_style == JRPGTraitKinds::VALUE_TURNS) {
 				spin->set_suffix(TTR("turns"));
 			}
-			spin->set_accessibility_name(vformat(TTR("%s: amount"), TTRGET(k.label)));
+			spin->set_accessibility_name(vformat(TTR("%s: amount"), TTR(k.label)));
 			spin->connect(SceneStringName(value_changed), callable_mp(this, &JRPGTraitDialog::_update).unbind(1));
 			line->add_child(spin);
 			return spin;

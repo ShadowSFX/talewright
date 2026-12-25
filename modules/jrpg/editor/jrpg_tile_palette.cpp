@@ -43,13 +43,13 @@
 #include "scene/gui/scroll_bar.h"
 #include "scene/gui/scroll_container.h"
 #include "scene/gui/tab_bar.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/style_box_flat.h"
 
 #include "modules/jrpg/core/jrpg_autotile_resolver.h"
 #include "modules/jrpg/core/jrpg_map_data.h"
 #include "modules/jrpg/core/jrpg_misc_data.h"
 #include "modules/jrpg/runtime/jrpg_map.h"
+#include "modules/tilemap/tile_set.h"
 
 String JRPGTilePaletteGrid::get_tooltip(const Point2 &p_pos) const {
 	return palette ? palette->get_tooltip_at(p_pos) : String();

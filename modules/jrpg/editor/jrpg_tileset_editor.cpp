@@ -51,13 +51,13 @@
 #include "scene/gui/line_edit.h"
 #include "scene/gui/option_button.h"
 #include "scene/gui/spin_box.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/atlas_texture.h"
 #include "scene/resources/image_texture.h"
 
 #include "modules/jrpg/core/jrpg_autotile.h"
 #include "modules/jrpg/core/jrpg_entry.h"
 #include "modules/jrpg/core/jrpg_misc_data.h"
+#include "modules/tilemap/tile_set.h"
 
 namespace {
 
@@ -435,7 +435,7 @@ void JRPGEditorPropertyTiles::_update_mode() {
 	if (mode_buttons[mode] && !mode_buttons[mode]->is_pressed()) {
 		mode_buttons[mode]->set_pressed_no_signal(true);
 	}
-	hint->set_text(TTRGET(MODE_HINTS[mode]));
+	hint->set_text(TTR(MODE_HINTS[mode]));
 	sides_label->set_text(_mode() == JRPGTileFlags::FIELD_NO_EXIT ? TTR("Block Leaving Toward:") : TTR("Block Entering From:"));
 	sides_row->set_visible(_is_side_mode());
 	_update_sides();
@@ -657,7 +657,7 @@ JRPGEditorPropertyTiles::JRPGEditorPropertyTiles() {
 	mode_group.instantiate();
 	for (int i = 0; i < JRPGTileFlags::FIELD_MAX; i++) {
 		Button *button = memnew(Button);
-		button->set_text(TTRGET(JRPGTileFlags::get_field(JRPGTileFlags::Field(i)).label));
+		button->set_text(TTR(JRPGTileFlags::get_field(JRPGTileFlags::Field(i)).label));
 		button->set_toggle_mode(true);
 		button->set_button_group(mode_group);
 		button->set_theme_type_variation(SceneStringName(FlatButton));
@@ -703,7 +703,7 @@ JRPGEditorPropertyTiles::JRPGEditorPropertyTiles() {
 	sides_row->add_child(sides_label);
 	for (int side = 0; side < SIDES; side++) {
 		CheckBox *button = memnew(CheckBox);
-		button->set_text(TTRGET(SIDE_NAMES[side]));
+		button->set_text(TTR(SIDE_NAMES[side]));
 		button->connect(SceneStringName(toggled), callable_mp(this, &JRPGEditorPropertyTiles::_side_toggled).bind(side));
 		sides_row->add_child(button);
 		add_focusable(button);

@@ -48,9 +48,7 @@ void JRPGSystemData::set_game_id(const String &p_id) {
 
 String JRPGSystemData::generate_game_id() {
 	uint8_t bytes[8];
-	CryptoCore::RandomGenerator rng;
-	ERR_FAIL_COND_V(rng.init() != OK, String());
-	ERR_FAIL_COND_V(rng.get_random_bytes(bytes, sizeof(bytes)) != OK, String());
+	ERR_FAIL_COND_V(CryptoCore::generate_random(bytes, sizeof(bytes)) != OK, String());
 	return String::hex_encode_buffer(bytes, sizeof(bytes));
 }
 

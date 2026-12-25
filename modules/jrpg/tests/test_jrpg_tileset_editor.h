@@ -44,7 +44,6 @@
 #include "scene/gui/spin_box.h"
 #include "scene/main/scene_tree.h"
 #include "scene/main/window.h"
-#include "scene/resources/2d/tile_set.h"
 #include "scene/resources/image_texture.h"
 #include "tests/test_macros.h"
 #include "tests/test_utils.h"
@@ -57,6 +56,7 @@
 #include "modules/jrpg/editor/jrpg_project_setup.h"
 #include "modules/jrpg/editor/jrpg_tile_flags.h"
 #include "modules/jrpg/editor/jrpg_tileset_editor.h"
+#include "modules/tilemap/tile_set.h"
 
 namespace TestJRPGTilesetEditor {
 
