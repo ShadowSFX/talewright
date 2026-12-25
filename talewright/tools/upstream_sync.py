@@ -15,11 +15,13 @@ Usage (in a worktree of its own, on the branch that receives the release; the tr
   - every other path is exactly the new release's.
 The result is an ordinary merge commit with both parents, so nothing is rewritten and git blame and later merges work.
 The release the fork stands on is kept in plan/upstream_base.txt.
+The whole procedure is in talewright/docs/UPSTREAM.md.
 """
 
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import subprocess
 import sys
@@ -32,6 +34,7 @@ from core_diff_check import BASE_FILE, OWNED, git_paths, ledger_paths, upstream_
 
 LEDGER = "plan/UPSTREAM_PATCHES.md"
 Entry = tuple[str, str]  # (mode, blob)
+Stages = tuple[Entry | None, Entry | None, Entry | None]
 
 
 class SyncError(Exception):
@@ -111,6 +114,17 @@ def write_tree(root: Path, files: dict[str, Entry]) -> str:
         return git(root, "write-tree", env=env)
 
 
+def unmerge(root: Path, conflicts: dict[str, Stages]) -> None:
+    """Leave these unmerged in the index, as git merge does, so that nothing is committed before someone decided."""
+    lines = []
+    for path, stages in conflicts.items():
+        present = [(n, e) for n, e in enumerate(stages, 1) if e]
+        lines.append(f"0 {'0' * len(present[0][1][1])}\t{path}\0")
+        lines += [f"{mode} {sha} {n}\t{path}\0" for n, (mode, sha) in present]
+    if lines:
+        git(root, "update-index", "-z", "--index-info", data="".join(lines).encode())
+
+
 def merge(root: Path, ref: str) -> int:
     if git(root, "status", "--porcelain"):
         raise SyncError("the tree has uncommitted or untracked files: commit them or use a clean worktree")
@@ -130,22 +144,33 @@ def merge(root: Path, ref: str) -> int:
         raise SyncError(f"upstream now has paths the fork owns, move the fork's first: {', '.join(taken[:10])}")
 
     files = {p: e for p, e in theirs.items()} | {p: e for p, e in ours.items() if owned(p)}
-    conflicts: dict[str, bytes] = {}
+    conflicts: dict[str, Stages] = {}  # path: (old release, fork, new release)
     for path in patched(root, base, head):
-        mine, new = ours.get(path), theirs.get(path)
-        if mine is None or new is None or "120000" in (mine[0], new[0]) or "160000" in (mine[0], new[0]):
-            # deleted on one side, or a link: only a person can say what the patch means now
-            if mine != new:
-                conflicts[path] = blob(root, mine or new)
-                files[path] = mine or new or ("100644", "")
+        old, mine, new = was.get(path), ours.get(path), theirs.get(path)
+        if mine == new:
             continue
-        text, clean = merge_file(
-            blob(root, mine), blob(root, was.get(path)), blob(root, new), (f"{branch} (fork)", base_ref, ref)
-        )
-        mode = new[0] if mine[0] == was.get(path, mine)[0] else mine[0]
+        if new == old:  # upstream did not touch it: the fork's file stands, or its deletion
+            files.pop(path, None)
+            if mine:
+                files[path] = mine
+            continue
+        if mine is None or new is None or {mine[0], new[0]} & {"120000", "160000"}:
+            # deleted on one side, or a link: only a person can say what the patch means now
+            conflicts[path] = (old, mine, new)
+            kept = mine or new
+            assert kept  # they differ, so not both are missing
+            files[path] = kept
+            continue
+        texts = blob(root, mine), blob(root, old), blob(root, new)
+        if any(b"\0" in x[:8000] for x in texts):  # binary (git's own test): there is nothing to merge line by line
+            conflicts[path] = (old, mine, new)
+            files[path] = mine
+            continue
+        text, clean = merge_file(*texts, (f"{branch} (fork)", base_ref, ref))
+        mode = new[0] if mine[0] == (old or mine)[0] else mine[0]
         files[path] = (mode, git(root, "hash-object", "-w", "--stdin", data=text))
         if not clean:
-            conflicts[path] = text
+            conflicts[path] = (old, mine, new)
     # A branch tip moves, a tag does not: the base must name the same commit for ever.
     named = subprocess.run(["git", "show-ref", "--verify", "--quiet", f"refs/tags/{ref}"], cwd=root).returncode == 0
     base_blob = git(root, "hash-object", "-w", "--stdin", data=f"{ref if named else target}\n".encode())
@@ -153,12 +178,16 @@ def merge(root: Path, ref: str) -> int:
     tree = write_tree(root, files)
 
     git(root, "merge", "--no-ff", "--no-commit", "-s", "ours", target)  # both parents noted, the tree still the fork's
-    git(root, "read-tree", "-m", "-u", "HEAD", tree)
+    try:
+        git(root, "read-tree", "-m", "-u", "HEAD", tree)
+        unmerge(root, conflicts)
+    except SyncError:
+        git(root, "merge", "--abort")  # or --continue would commit a merge that brought nothing
+        raise
     print(f"merged {ref} ({target[:10]}) into {branch}: {len(files)} files")
     if conflicts:
-        print(
-            "Resolve these by hand (they hold conflict markers, or one side deleted them), git add them, then --continue:"
-        )
+        print("Resolve these by hand (conflict markers, a binary file, or one side deleted it), git add or git rm")
+        print("each one, then --continue (git merge --abort gives up):")
         for path in conflicts:
             print("  ", path)
         return 2
@@ -171,9 +200,14 @@ def finish(root: Path) -> int:
         ["git", "rev-parse", "--verify", "--quiet", "MERGE_HEAD"], cwd=root, capture_output=True
     ).returncode:
         raise SyncError("no sync is under way")
+    ref = upstream_base(root)
+    if commit_of(root, ref) != commit_of(root, "MERGE_HEAD"):
+        raise SyncError(f"the merge under way is not one of this tool: {BASE_FILE} does not name MERGE_HEAD")
+    unmerged = {x.split("\t", 1)[1] for x in git(root, "ls-files", "-u", "-z").split("\0") if x}
+    if unmerged:
+        raise SyncError(f"not resolved yet, git add or git rm each one: {', '.join(sorted(unmerged))}")
     if git(root, "diff", "--name-only"):
         raise SyncError("there are changes that are not staged: git add what you resolved")
-    ref = upstream_base(root)
     marked = []
     for path in patched(root, commit_of(root, ref), git(root, "write-tree")):
         file = root / path
@@ -187,10 +221,12 @@ def finish(root: Path) -> int:
 
 def last_sync(root: Path, target: str) -> str:
     """The merge commit that brought the release `target`."""
-    for line in git(root, "rev-list", "--merges", "--first-parent", "--parents", "HEAD").splitlines():
-        sha, _, *others = line.split()
-        if target in others:
-            return sha
+    # The branch's own line first; else the branch that received the release was merged into this one.
+    for walk in (["--first-parent"], []):
+        for line in git(root, "rev-list", "--merges", *walk, "--parents", "HEAD").splitlines():
+            sha, _, *others = line.split()
+            if target in others:
+                return sha
     return ""
 
 
@@ -227,6 +263,8 @@ def check(root: Path) -> int:
 
 
 def main() -> int:
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")  # a path the console cannot show must not stop the sync half done
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("release", nargs="?", help="tag (or commit) of upstream to merge, e.g. 4.8-stable")
     ap.add_argument("--continue", dest="go_on", action="store_true", help="commit after resolving the listed files")
