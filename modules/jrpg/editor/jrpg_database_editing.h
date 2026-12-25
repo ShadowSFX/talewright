@@ -35,6 +35,7 @@
 
 #include "core/object/object.h"
 #include "core/object/ref_counted.h"
+#include "core/templates/hash_map.h"
 #include "core/templates/hash_set.h"
 #include "core/templates/local_vector.h"
 
@@ -62,6 +63,7 @@ class JRPGDatabaseEditing : public Object {
 	LocalVector<Ref<Resource>> unsaved;
 	HashSet<ObjectID> watched_tilesets; // TileSets whose edits (in any editor) may make a bake stale.
 	bool tilesets_change_queued = false;
+	HashMap<int64_t, String> files_created_in_scan; // UID: path, kept known until the file scan they missed ends.
 
 	static constexpr int NESTED_DEPTH = 4; // Entry, troop page, and room for the event commands of later epics.
 
@@ -75,6 +77,7 @@ class JRPGDatabaseEditing : public Object {
 	void _rebake_tilesets();
 	void _on_watched_tileset_changed();
 	void _emit_tilesets_changed();
+	void _keep_created_files();
 	bool _is_database_file(const Ref<Resource> &p_resource) const;
 	void _on_resource_changed(ObjectID p_owner, ObjectID p_emitter);
 	Ref<JRPGTilesetData> _get_tileset_data(int p_tileset_id, String *r_message);

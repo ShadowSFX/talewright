@@ -4,6 +4,8 @@
 Doctests run without the editor, so they cannot cover what needs it: the editor's undo history (database edits are
 actions of the global history, D-005) and setup on a real project folder. This script creates a fresh project,
 starts the editor on it with the Claude bridge, and checks:
+  - a TileSet created while the editor's first file scan runs (in small projects of their own) keeps its UID, and still
+    loads after a restart;
   - setup: a first run creates the JRPG data, a second run changes nothing (task 6.2 criterion);
   - the JRPG tab: selecting it shows it, jrpg/enabled takes it away and brings it back, without editor errors;
   - undo/redo round trips: every database tool's change is undone exactly (the data matches the state before) and
@@ -30,7 +32,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bridge  # noqa: E402
@@ -54,6 +56,7 @@ IMAGES = {  # Project path: generated CC0 source, for the image checks (task 7.5
     "faces/hero.png": GENERATED / "faces" / "hero.png",
     "enemies/moss_blob.png": GENERATED / "enemies" / "moss_blob.png",
 }
+SCAN_CACHE = ".godot/editor/filesystem_cache10"  # EditorFileSystem::CACHE_FILE_NAME: written when a first scan ends.
 PROJECT_GODOT = """config_version=5
 
 [application]
@@ -209,6 +212,77 @@ def check_workspace_tab(c: Checks) -> None:
     c.check("JRPG tab: shown again after off and on", state.get("visible") is True, json.dumps(state))
     logs = c.call("get_logs", {"source": "editor", "errors_only": True, "since_seq": since})["entries"]
     c.check("JRPG tab: no editor error or warning", not logs, json.dumps(logs)[:600])
+
+
+def start_editor(project: Path, log: IO[str]) -> subprocess.Popen[bytes]:
+    return subprocess.Popen(
+        [str(bridge.EDITOR), "--editor", "--single-window", "--path", str(project)],
+        stdout=log,
+        stderr=subprocess.STDOUT,
+    )
+
+
+def check_tileset_in_first_scan(c: Checks) -> None:
+    """A TileSet created before the editor's first scan of the project ends keeps its UID. Each try is a fresh project
+    in a subfolder of the checks' project, which the editor skips there (it holds a project.godot)."""
+    tileset = "res://jrpg/tilesets/early.tres"
+    log_path = ROOT / "talewright" / "build_logs" / "jrpg_bridge_checks_first_scan.log"
+
+    def wait_for_bridge(early: Checks) -> None:
+        deadline = time.monotonic() + 90.0
+        while True:
+            try:
+                early.call("bridge_status")
+                return
+            except (bridge.BridgeError, ValueError):  # No connection file yet, or half of one.
+                early.endpoint = None
+                if time.monotonic() > deadline:
+                    raise
+            time.sleep(0.02)  # Quick: the scan of an empty project is over in under a second.
+
+    def loads_after_scan(early: Checks) -> bool:
+        # The first scan writes its cache when it ends; the TileSet is asked for some frames later.
+        scanned = early.wait_for_file(SCAN_CACHE, 30.0)
+        time.sleep(1.0)
+        try:
+            return scanned and early.call("jrpg_tileset_flags", {"id": 1})["tileset_path"] == tileset
+        except bridge.BridgeError:
+            return False
+
+    in_scan = loaded = reloaded = False
+    for attempt in range(3):  # Again when the scan was over before the TileSet was created: that proves nothing.
+        early = Checks(c.project / f"first_scan_{attempt}")
+        early.project.mkdir()
+        (early.project / "project.godot").write_text(PROJECT_GODOT, encoding="utf-8")
+        with log_path.open("w", encoding="utf-8") as log:
+            for restarted in (False, True):
+                editor = start_editor(early.project, log)
+                try:
+                    wait_for_bridge(early)
+                    if restarted:
+                        reloaded = loads_after_scan(early)
+                        continue
+                    early.call("jrpg_setup_project")
+                    early.call("jrpg_tileset_create", {"id": 1, "path": tileset})
+                    in_scan = not (early.project / SCAN_CACHE).exists()
+                    if not in_scan:
+                        break
+                    loaded = loads_after_scan(early)
+                    early.call("jrpg_db_save")
+                finally:
+                    editor.kill()
+                    editor.wait(timeout=30)
+                (early.project / SCAN_CACHE).unlink(missing_ok=True)  # Written again by the restarted editor's scan.
+                (early.project / ".godot" / "claude_bridge" / "connection.json").unlink(missing_ok=True)
+        if in_scan:
+            break
+    c.check("jrpg_tileset_create: runs during the editor's first scan", in_scan, "the scan ended first in 3 projects")
+    c.check("jrpg_tileset_create (during the first scan): the TileSet loads when it ends", loaded)
+    c.check("jrpg_tileset_create (during the first scan): it loads after a restart", reloaded)
+    lost = log_path.read_text(encoding="utf-8", errors="replace").count("Unrecognized UID")
+    c.check(
+        "jrpg_tileset_create (during the first scan): no unknown UID in the log", lost == 0, f"{lost} in {log_path}"
+    )
 
 
 def run(checks: Checks) -> None:
@@ -1617,12 +1691,13 @@ def main() -> int:
         (project / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(source, project / name)
     log = (ROOT / "talewright" / "build_logs" / "jrpg_bridge_checks_editor.log").open("w", encoding="utf-8")
-    editor = subprocess.Popen(
-        [str(bridge.EDITOR), "--editor", "--single-window", "--path", str(project)],
-        stdout=log,
-        stderr=subprocess.STDOUT,
-    )
     checks = Checks(project)
+    try:
+        check_tileset_in_first_scan(checks)  # Before the main editor starts: both listen on the bridge's port.
+    except bridge.BridgeError as e:
+        checks.failed.append(f"first scan: {e}")
+        print(f"[FAIL] first scan: {e}")
+    editor = start_editor(project, log)
     try:
         bridge.cmd_wait(
             argparse.Namespace(

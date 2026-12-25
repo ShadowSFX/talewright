@@ -47,6 +47,7 @@
 #include "core/object/class_db.h"
 #include "editor/editor_undo_redo_manager.h"
 #include "editor/file_system/editor_file_system.h"
+#include "scene/main/scene_tree.h"
 #include "scene/resources/packed_scene.h"
 #include "scene/resources/texture.h"
 
@@ -710,6 +711,28 @@ Error JRPGDatabaseEditing::add_tile_sheet(int p_tileset_id, const String &p_text
 	return OK;
 }
 
+// The editor's first scan lists the project's files, then runs frames (its progress steps) before it sets the known UIDs
+// aside, and drops those it did not find again when it ends (editor/file_system/editor_file_system.cpp:314-359, 513,
+// 1802). A file created in those frames is not in the list, so its UID would be unknown until the editor restarts. Every
+// frame of the scan puts such UIDs back, before the end drops them; then a scan of changes finds the files: one asked for
+// during the first scan would wait for the next (editor_file_system.cpp:1708-1712, 1819-1822).
+void JRPGDatabaseEditing::_keep_created_files() {
+	for (const KeyValue<int64_t, String> &file : files_created_in_scan) {
+		if (!ResourceUID::get_singleton()->has_id(file.key) && FileAccess::exists(file.value)) {
+			ResourceUID::get_singleton()->add_id(file.key, file.value);
+		}
+	}
+	EditorFileSystem *file_system = jrpg_editor_file_system();
+	if (file_system && file_system->is_scanning()) {
+		return;
+	}
+	files_created_in_scan.clear();
+	SceneTree::get_singleton()->disconnect(SNAME("process_frame"), callable_mp(this, &JRPGDatabaseEditing::_keep_created_files));
+	if (file_system) {
+		file_system->scan_changes();
+	}
+}
+
 Error JRPGDatabaseEditing::create_tileset(int p_tileset_id, const String &p_path, int p_tile_size, String *r_message, bool p_replace) {
 	const Ref<JRPGTilesetData> data = _get_tileset_data(p_tileset_id, r_message);
 	if (data.is_null()) {
@@ -754,11 +777,17 @@ Error JRPGDatabaseEditing::create_tileset(int p_tileset_id, const String &p_path
 		}
 		reference = ResourceUID::get_singleton()->id_to_text(uid);
 	}
-	if (jrpg_editor_file_system() && p_path.begins_with("res://")) {
-		if (new_folder) {
-			jrpg_editor_file_system()->scan_changes();
+	EditorFileSystem *file_system = jrpg_editor_file_system();
+	if (file_system && p_path.begins_with("res://")) {
+		if (file_system->is_scanning() && uid != ResourceUID::INVALID_ID) {
+			if (files_created_in_scan.is_empty()) {
+				SceneTree::get_singleton()->connect(SNAME("process_frame"), callable_mp(this, &JRPGDatabaseEditing::_keep_created_files));
+			}
+			files_created_in_scan[uid] = p_path;
+		} else if (new_folder) {
+			file_system->scan_changes();
 		} else {
-			jrpg_editor_file_system()->update_file(p_path);
+			file_system->update_file(p_path);
 		}
 	}
 	Dictionary values;
