@@ -50,7 +50,7 @@ ENGINE_FILES = ("godot.windows.editor.x86_64.exe", "godot.windows.editor.x86_64.
 # Ignored paths of the project that the game or its tests read. Not copied: build/, external/, temp/, legacy-re/,
 # native/, tools' local logins and golden/data/captures/raw (player data).
 ASSET_PREFIXES = ("game/", "golden/data/parity/client/")
-PRIORITY = subprocess.BELOW_NORMAL_PRIORITY_CLASS
+PRIORITY = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)  # Windows only; CI reads this file on Linux
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 # How much leaks at exit depends on which tests a worker happened to run.
 LEAKS_RE = re.compile(r"\d+ (resources still in use|ObjectDB instances|RID allocations|RIDs? of type)")
@@ -106,7 +106,8 @@ def links_in(root: Path) -> list[str]:
     while todo:
         with os.scandir(todo.pop()) as entries:
             for entry in entries:
-                if entry.stat(follow_symlinks=False).st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                attributes = getattr(entry.stat(follow_symlinks=False), "st_file_attributes", 0)
+                if attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
                     found.append(entry.path)
                 elif entry.is_dir(follow_symlinks=False):
                     todo.append(entry.path)
