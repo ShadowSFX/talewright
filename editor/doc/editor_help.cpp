@@ -3173,7 +3173,8 @@ void EditorHelp::load_script_doc_cache() {
 		return;
 	}
 
-	if (EditorNode::is_cmdline_mode()) {
+	// Talewright: the doc thread defers this call, so `Main::cleanup()` can run it after the editor was freed.
+	if (!EditorNode::get_singleton() || EditorNode::is_cmdline_mode()) {
 		return;
 	}
 

@@ -62,7 +62,7 @@ PROJECT_GODOT = """config_version=5
 [application]
 
 config/name="JRPG Bridge Checks"
-config/features=PackedStringArray("4.7")
+config/features=PackedStringArray("4.8")
 """
 
 
