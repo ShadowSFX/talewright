@@ -17,6 +17,8 @@ Godot citations are `path:line` at tag `4.7.2-stable` (commit ed1daf0bf0) unless
 - **Why:** stable internals while building a large additive layer; merges keep history intact (the rules
   forbid rewriting shared history and force-pushing); stable tags are tested.
 - **Reversal:** create a new branch from `upstream/master`, merge `talewright` into it.
+- **Update (D-076):** the move to `4.8-stable` was made on branch `talewright-4.8`, by `talewright/tools/upstream_sync.py`
+  instead of a plain `git merge`. Branch `talewright` stays on 4.7.2 until the owner decides.
 
 ## D-002 — GitHub fork and push policy
 - **Context:** `gh` is authenticated as ShadowSFX; the request says to use a GitHub fork in that case.
@@ -1331,3 +1333,40 @@ Godot citations are `path:line` at tag `4.7.2-stable` (commit ed1daf0bf0) unless
   routes identical for both and for the zone server.
 - **Reversal:** `JRPGSetMovementRouteCommand`, `JRPGSceneManager::set_move_route` and the player's route branch in
   `_simulation_step`.
+
+## D-076 — Base moved to Godot 4.8-stable (branch talewright-4.8)
+- **Context:** upstream `4.8-stable` (tag `6b1d9928da`, "Bump version to 4.8-stable") is out. The fork stood on
+  `4.7.2-stable` (D-001). A plain `git merge 4.7.2-stable..4.8-stable` conflicts in about 155 files that the fork never
+  touched: upstream cherry-picked its fixes into the 4.7 branch (`talewright/tools/upstream_sync.py` docstring). The
+  move had to keep every fork change and show what each module needed. Work ran through apex-coordinator as subtasks
+  `upstream-4.8 1.1` to `4.1` (tracker epic `48`, `plan/tasks.json`).
+- **Options:** (a) plain `git merge` and resolve by hand; (b) rebase the fork onto 4.8; (c) a rule-based merge that
+  keeps fork-owned paths, merges ledger paths three-way (`plan/UPSTREAM_PATCHES.md`) and takes every other path from
+  4.8; (d) move the `talewright` branch itself at once.
+- **Choice:** (c), as a merge commit with both parents, on branch `talewright-4.8` in its own worktree. Merge commit
+  `265912959090` has parents `b48b3da4ba` (the sync tool, `talewright/tools/upstream_sync.py`, procedure in
+  `talewright/docs/UPSTREAM.md`) and `6b1d9928da`. Its `--check` and `plan/tools/core_diff_check.py` pass. Branch
+  `talewright` and `C:/Users/Relic/Desktop/grpg-maker` stay on 4.7.2 until the owner decides, because pangya-remake
+  runs that engine from `grpg-maker/bin`.
+- **Why:** (c) keeps the history intact (no rewrite, so git blame and later merges work) and does not reopen files the
+  fork never changed. Option (d) would move pangya-remake's engine without a decision. Option (b) rewrites history.
+- **What the modules changed:** `modules/jrpg/config.py` depends on `tilemap` and returns False with `disable_2d`
+  (`f7602a3c70`); about 25 jrpg and test files adapted to 4.8 (`f7602a3c70`); the JRPG workspace is an `EditorDock`
+  in the main-screen slot, freed in `close_workspace()` (`48b0b60fcc`); `claude_bridge` main-screen tools fail on
+  names that are not main-screen docks and return `shown` (`6e2ad0f37c`, `talewright/docs/claude_bridge.md`); JRPG
+  number fields with a unit use `JRPGSpinUnit::set` (`139720a99f`); a TileSet created during the first file scan keeps
+  its UID (`c9071b985f`); the CODEOWNERS teams and the vswhere shim renamed `.bat` (`fd7e0902ce`).
+- **Core patch (ledger row 6):** `editor/doc/editor_help.cpp:3176` returns when there is no `EditorNode`. The
+  editor crashed on `--headless --editor --quit` when `editor_doc_cache-4.x.res` came from another build
+  (`64b296d657`, `plan/evidence/upstream_4_8/engine.md`). Vanilla 4.8 and 4.7.2 crash the same way, so this is not
+  from the merge.
+- **Already in 4.7.2, fixed only on `talewright-4.8`:** the doc cache crash above and the TileSet UID loss (`c9071b985f`:
+  20 of 20 fresh projects on 4.8 and 6 of 6 on 4.7.2 lost the UID during the first scan). Both are unfixed on `talewright`.
+- **pangya-remake:** tested on an isolated copy, not the real project. 8706 of 8707 tests pass on 4.8
+  (`plan/evidence/upstream_4_8/pangya_compat.md`). Two small edits in pangya are needed and work on 4.7.2 and 4.8
+  (a certificate test with `CN=localhost`; the grass command buffer freed only below engine version 0x040800). Neither
+  was applied. Building 4.8 in `grpg-maker/bin` moves pangya-remake to 4.8 with no step on its side, because its tools
+  default to that folder; its export presets were not tested on 4.8.
+- **Reversal:** do not merge `talewright-4.8` into `talewright`; `talewright` keeps 4.7.2. To go back, drop the branch
+  (nothing lands on `talewright`). If it has landed, `git revert -m 1 265912959090` undoes the merge, and the
+  ledger row 6 patch goes with it.

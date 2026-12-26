@@ -4,7 +4,7 @@ _Generated from `plan/tasks.json` by `python plan/tools/tasks.py render`. Do not
 
 Legend: `[x]` done, `[~]` in progress, `[ ]` pending, `[!]` blocked, `[-]` deferred. Priority P1 (highest) .. P4.
 
-**Totals:** pending: 72, in_progress: 0, done: 209, blocked: 0, deferred: 3 (of 284)
+**Totals:** pending: 72, in_progress: 0, done: 222, blocked: 0, deferred: 3 (of 297)
 
 ## [x] 0 Bootstrap and task system
 
@@ -480,3 +480,21 @@ Offline and online playthroughs covering every implemented feature; evidence in 
 ## [ ] 47 Phase 5 final bug and edge-case sweep
 
 Re-read every touched file; all checklist items of the request + MMO checks; findings table; not-verified list; blocked/deferred list.
+
+
+## [x] 48 Talewright on Godot 4.8-stable (branch talewright-4.8)
+
+Move the fork from 4.7.2-stable to 4.8-stable on branch talewright-4.8, in its own worktree: merge by rule through upstream_sync.py, adapt the modules, verify the engine, pangya-remake copy and documents. Upstream subtask names are kept in brackets. Branch talewright and the main checkout stay on 4.7.2 until the owner decides (D-076).
+
+- [x] **48.1** Merge 4.8-stable by rule through upstream_sync.py (P1) _(commit: pending)_
+- [x] **48.2** Tests and procedure for upstream_sync.py [upstream-4.8 1.1] (P1) _(deps: 48.1; commit: pending)_
+- [x] **48.3** pangya-remake compare script on 4.8 [upstream-4.8 2.1] (P1) _(deps: 48.1; commit: pending)_
+- [x] **48.4** pangya-remake behaves on Talewright 4.8: report [upstream-4.8 2.2] (P1) _(deps: 48.3; commit: pending)_
+- [x] **48.5** Adapt jrpg and claude_bridge to 4.8 [upstream-4.8 3.1] (P1) _(deps: 48.1; commit: pending)_
+- [x] **48.6** Static checks, CODEOWNERS and shim on 4.8 [upstream-4.8 3.2] (P1) _(deps: 48.5; commit: pending)_
+- [x] **48.7** Verify the engine on 4.8; fix the editor crash on quit [upstream-4.8 3.3] (P1) _(deps: 48.5; commit: pending)_
+- [x] **48.8** JRPG workspace as an EditorDock on 4.8 [upstream-4.8 3.6] (P1) _(deps: 48.7; commit: pending)_
+- [x] **48.9** Bridge main-screen tools report what 4.8 shows [upstream-4.8 3.7] (P1) _(deps: 48.8; commit: pending)_
+- [x] **48.10** Typed unit accepted in JRPG number fields [upstream-4.8 3.8] (P1) _(deps: 48.5; commit: pending)_
+- [x] **48.11** TileSet UID kept during the first file scan [upstream-4.8 3.10] (P1) _(deps: 48.7; commit: pending)_
+- [x] **48.12** Decision, ledger, documents and tracker say 4.8 [upstream-4.8 4.1] (P1) _(deps: 48.11; commit: pending)_

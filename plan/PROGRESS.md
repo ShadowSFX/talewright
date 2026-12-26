@@ -1,11 +1,11 @@
 # Talewright Progress
 
 <!-- status:begin -->
-- **Updated:** 2026-10-14 18:41 -0600
+- **Updated:** 2026-12-25 19:35 -0600
 - **Current task:** none
-- **Last completed:** 9.6.3 Set Movement Route command
+- **Last completed:** 48.12 Decision, ledger, documents and tracker say 4.8 [upstream-4.8 4.1]
 - **Next task:** 9.7.1 Event properties, pages and conditions UI
-- **Done leaf tasks:** 155
+- **Done leaf tasks:** 167
 <!-- status:end -->
 
 ## Handoff (2026-10-14, end of session)
@@ -429,3 +429,16 @@ tree is clean. Resume with the protocol in CLAUDE.md (`python plan/tools/tasks.p
 | 2026-10-14 18:31 -0600 | 9.6.2 | done: Triggers and map event processes — Triggers and map event processes (D-074) — JRPGSceneManager: action button (new press, nothing busy, standing): events underfoot (Below/Above; action/touch triggers), else in front (Same), else across a counter tile (RM-TIL-011); Player/Event Touch on arriving onto Below/Above events and on bumping into Same ones; Event Touch when an event's own move bumps into the player (JRPGCharacterMotion.get_bumped_cell) or lands on them; started events locked (face the player, motion paused while running). Presses made while busy are ignored until released (the press closing a message never re-triggers); short taps latched from unhandled input (OK in the scene manager, directions in JRPGPlayer). Autorun/parallel already from 9.3.2.2; NPC dialog through the local port. Doctests [SceneTree]: touch once per step onto an event and on bump; action in front, held press counts once, across a counter, underfoot first; talking to an NPC with Show Text then walking away; event touch with lock. Bridge check: walk to an NPC, OK shows its message (evidence plan/evidence/jrpg/9.6.2-npc-talk.png), OK closes it, the player walks again. Note on epic 19. Template 1583/1583, full 1697/1697, bridge checks 200/200, static checks pass. (containers: 9.6 in_progress->pending, 9 in_progress->pending) | bd84ec111f |
 | 2026-10-14 18:31 -0600 | 9.6.3 | started: Set Movement Route command (containers: 9.6 pending->in_progress, 9 pending->in_progress) |  |
 | 2026-10-14 18:41 -0600 | 9.6.3 | done: Set Movement Route command — Set Movement Route (D-075) — JRPGSetMovementRouteCommand (set_movement_route: character -1 player / 0 this event / n event, route_commands as plain [code, args] data, repeat, skippable, wait; waits via is_command_resumed). JRPGEventHost.set_move_route/is_route_running (GDVIRTUAL); JRPGLocalHost -> JRPGSceneManager.set_move_route/is_route_running, which forces the route on an event's motion or on the player's own JRPGCharacterMotion; while a route moves the player, input and triggers wait and its steps are not counted. Doctests [SceneTree]: event route with wait (the event goes on after it ends), player route not counted as steps, this event, a new route replaces the old, a blocked route waits or skips, a missing event warns, pack/unpack. Template 1586/1586, full 1700/1700, bridge checks 200/200, static checks pass. (containers: 9.6 in_progress->done, 9 in_progress->pending) | dab3429f22 |
+| 2026-12-25 19:34 -0600 | - | imported 13 new / 0 updated tasks | |
+| 2026-12-25 19:34 -0600 | 48.1 | done: Merge 4.8-stable by rule through upstream_sync.py — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.2 | done: Tests and procedure for upstream_sync.py [upstream-4.8 1.1] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.3 | done: pangya-remake compare script on 4.8 [upstream-4.8 2.1] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.4 | done: pangya-remake behaves on Talewright 4.8: report [upstream-4.8 2.2] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.5 | done: Adapt jrpg and claude_bridge to 4.8 [upstream-4.8 3.1] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.6 | done: Static checks, CODEOWNERS and shim on 4.8 [upstream-4.8 3.2] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.7 | done: Verify the engine on 4.8; fix the editor crash on quit [upstream-4.8 3.3] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.8 | done: JRPG workspace as an EditorDock on 4.8 [upstream-4.8 3.6] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.9 | done: Bridge main-screen tools report what 4.8 shows [upstream-4.8 3.7] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.10 | done: Typed unit accepted in JRPG number fields [upstream-4.8 3.8] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:34 -0600 | 48.11 | done: TileSet UID kept during the first file scan [upstream-4.8 3.10] — Done in the 4.8 work before this tracker entry; commits and what changed are in plan/DECISIONS.md D-076 | pending |
+| 2026-12-25 19:35 -0600 | 48.12 | done: Decision, ledger, documents and tracker say 4.8 [upstream-4.8 4.1] — Decision D-076 and the 4.8 wording in CLAUDE.md and UPSTREAM_PATCHES.md; the ledger drops the create_host_bound candidate; clang-format pin named (containers: 48 pending->done) | pending |

@@ -1,6 +1,6 @@
 # CLAUDE.md — Talewright
 
-Talewright is a personal fork of the Godot Engine (base `4.7.2-stable`, branch `talewright`) that stays a
+Talewright is a personal fork of the Godot Engine (base `4.8-stable`, branch `talewright-4.8` until the owner decides, D-076; branch `talewright` keeps the previous base) that stays a
 full general-purpose engine and adds, as optional new modules:
 - `modules/jrpg` — a centralized JRPG workspace at RPG Maker MZ parity (database, maps, events, battles…),
 - `modules/mmo` — MMO tooling (login/world/zone servers built from this engine, rAthena techniques),
@@ -71,7 +71,7 @@ and move on to the next ready task.
   expose an authoring API + bridge tool (D-012).
 
 ## Commands (Windows; Git Bash shown)
-- SCons is installed per-user: `python -m SCons` (4.10.1). clang-format 21.1.7:
+- SCons is installed per-user: `python -m SCons` (4.10.1). clang-format 23.1.5 (the version `.pre-commit-config.yaml` pins):
   `"$APPDATA/Python/Python311/Scripts/clang-format.exe" -i <files>` (repo `.clang-format`).
 - Build: always `python talewright/tools/build.py <profile>` (profiles: `editor`, `editor-vanilla`,
   `template_release`, `template_debug`; `--dry-run` prints the SCons line; `-- k=v` passes extra options).
@@ -98,6 +98,8 @@ and move on to the next ready task.
 - Completion status (owner's goal; run and show its output at the end of every turn): `python plan/status.py`
   (tasks per status, blocked/deferred reasons, whether the Phase 5 sweep table `plan/evidence/phase5_sweep.md`
   is committed).
+- Upstream release: `python talewright/tools/upstream_sync.py <tag>` in a worktree of its own (procedure in
+  `talewright/docs/UPSTREAM.md`). Builds read `TALEWRIGHT_CACHE`, `TALEWRIGHT_JOBS` and `TALEWRIGHT_LOW_PRIORITY`.
 - Bridge (after epic 4): `python talewright/tools/bridge.py status|list|call <tool> --args '{...}'`.
 - JRPG database end to end (setup idempotency, undo/redo round trips of every database tool, save) in a real
   editor: `python talewright/tools/jrpg_bridge_checks.py` (fresh temporary project; part of each JRPG epic's review; map captures

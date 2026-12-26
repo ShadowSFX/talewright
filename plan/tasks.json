@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "Talewright",
-  "last_completed": "9.6.3 Set Movement Route command",
+  "last_completed": "48.12 Decision, ledger, documents and tracker say 4.8 [upstream-4.8 4.1]",
   "tasks": [
     {
       "id": "0",
@@ -6329,6 +6329,281 @@
       ],
       "commit": "",
       "notes": ""
+    },
+    {
+      "id": "48",
+      "title": "Talewright on Godot 4.8-stable (branch talewright-4.8)",
+      "description": "Move the fork from 4.7.2-stable to 4.8-stable on branch talewright-4.8, in its own worktree: merge by rule through upstream_sync.py, adapt the modules, verify the engine, pangya-remake copy and documents. Upstream subtask names are kept in brackets. Branch talewright and the main checkout stay on 4.7.2 until the owner decides (D-076).",
+      "dependencies": [],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Every child done, with its commit stamped",
+        "Engine verification on 4.8 recorded in plan/evidence/upstream_4_8/engine.md",
+        "Documents and tracker name 4.8 as the base; history keeps 4.7.2"
+      ],
+      "test_strategy": "Epic gate: children done; doctests, samples and bridge checks on 4.8 as recorded in the children; core_diff_check.py reports 0 unlisted.",
+      "files": [],
+      "commit": "children",
+      "notes": "Tasks 48.x replace the apex subtasks upstream-4.8 1.1 to 4.1; their numbers are in each title.",
+      "status": "done",
+      "parent": null
+    },
+    {
+      "id": "48.1",
+      "title": "Merge 4.8-stable by rule through upstream_sync.py",
+      "description": "Sync tool (talewright/tools/upstream_sync.py): fork-owned paths stay, ledger paths merge three-way, every other path is the new release's. Merge commit 265912959090 has parents b48b3da4ba and 6b1d9928da.",
+      "dependencies": [],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Merge with both parents; --check and core_diff_check.py pass"
+      ],
+      "test_strategy": "upstream_sync.py --check; core_diff_check.py.",
+      "files": [
+        "plan/upstream_base.txt"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.2",
+      "title": "Tests and procedure for upstream_sync.py [upstream-4.8 1.1]",
+      "description": "Tests for the sync tool and the procedure in talewright/docs/UPSTREAM.md; fixes the bugs the tests exposed (conflicts stay unmerged, --continue refuses a merge it did not start).",
+      "dependencies": [
+        "48.1"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Tests pass; nine of them fail on the old tool"
+      ],
+      "test_strategy": "The sync tool's tests.",
+      "files": [
+        "talewright/tools/upstream_sync.py",
+        "talewright/tools/tests/test_upstream_sync.py",
+        "talewright/docs/UPSTREAM.md"
+      ],
+      "commit": "pending",
+      "notes": "20/20 tests pass.",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.3",
+      "title": "pangya-remake compare script on 4.8 [upstream-4.8 2.1]",
+      "description": "Script runs pangya-remake in an isolated copy and compares engine versions with the 4.7.2 baseline.",
+      "dependencies": [
+        "48.1"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Script runs the comparison"
+      ],
+      "test_strategy": "Run on 4.8 and 4.7.2 copies.",
+      "files": [
+        "plan/evidence/upstream_4_8/pangya_compat.py",
+        "plan/evidence/upstream_4_8/pangya_baseline.md"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.4",
+      "title": "pangya-remake behaves on Talewright 4.8: report [upstream-4.8 2.2]",
+      "description": "Report in plan/evidence/upstream_4_8/pangya_compat.md: 8706 of 8707 tests on 4.8; two small edits pangya needs; building 4.8 in grpg-maker/bin moves pangya to 4.8. The edits were not applied to the real project.",
+      "dependencies": [
+        "48.3"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Report with the differences and their causes"
+      ],
+      "test_strategy": "Comparison on isolated copies.",
+      "files": [
+        "plan/evidence/upstream_4_8/pangya_compat.md",
+        "plan/evidence/upstream_4_8/pangya_compat.py"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.5",
+      "title": "Adapt jrpg and claude_bridge to 4.8 [upstream-4.8 3.1]",
+      "description": "Builds and passes every doctest: editor 1767, template 1648. jrpg depends on tilemap in config.py because the dependency check does not ask tilemap's can_build.",
+      "dependencies": [
+        "48.1"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Editor and template doctests pass"
+      ],
+      "test_strategy": "Doctests as CI runs them.",
+      "files": [
+        "modules/jrpg/config.py"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.6",
+      "title": "Static checks, CODEOWNERS and shim on 4.8 [upstream-4.8 3.2]",
+      "description": "Fork files pass the 4.8 static checks: CODEOWNERS teams named, clang-format 23 and ruff fixes, vswhere shim renamed to .bat, .gitattributes removed.",
+      "dependencies": [
+        "48.5"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "static_checks.py passes on 4.8"
+      ],
+      "test_strategy": "static_checks.py --base 4.8-stable.",
+      "files": [
+        ".github/CODEOWNERS",
+        "talewright/tools/site_scons/vswhere_vc.bat",
+        "talewright/tools/static_checks.py"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.7",
+      "title": "Verify the engine on 4.8; fix the editor crash on quit [upstream-4.8 3.3]",
+      "description": "Editor 1769 and template 1648 doctests pass; smoke, bridge checks 213 and static checks pass. Patch UPSTREAM_PATCHES.md row 6 (editor_help.cpp:3176): the editor no longer crashes on quit when the doc cache comes from another build. Evidence in plan/evidence/upstream_4_8/engine.md.",
+      "dependencies": [
+        "48.5"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Smoke samples pass on 4.8; the crash no longer happens"
+      ],
+      "test_strategy": "build.py profiles, smoke_samples.py, jrpg_bridge_checks.py.",
+      "files": [
+        "editor/doc/editor_help.cpp",
+        "plan/UPSTREAM_PATCHES.md",
+        "plan/evidence/upstream_4_8/engine.md"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.8",
+      "title": "JRPG workspace as an EditorDock on 4.8 [upstream-4.8 3.6]",
+      "description": "JRPGWorkspacePlugin owns an EditorDock in the main-screen slot; focus through focus_workspace(); the dock is freed in close_workspace(). Bridge checks for showing the workspace and switching jrpg/enabled off and on: 209 passed.",
+      "dependencies": [
+        "48.7"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Bridge script passes on 4.8"
+      ],
+      "test_strategy": "jrpg_bridge_checks.py.",
+      "files": [
+        "modules/jrpg/editor/jrpg_workspace_plugin.cpp",
+        "modules/jrpg/editor/jrpg_workspace_plugin.h"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.9",
+      "title": "Bridge main-screen tools report what 4.8 shows [upstream-4.8 3.7]",
+      "description": "editor_set_main_screen accepts only main-screen docks, forces focus, returns shown next to requested. JRPG main screen fixed by 48.8.",
+      "dependencies": [
+        "48.8"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Unknown and non-main-screen names fail"
+      ],
+      "test_strategy": "Bridge checks.",
+      "files": [
+        "modules/claude_bridge/claude_bridge_tools.cpp",
+        "modules/claude_bridge/claude_bridge_plugin.cpp"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.10",
+      "title": "Typed unit accepted in JRPG number fields [upstream-4.8 3.8]",
+      "description": "JRPGSpinUnit::set(spin, prefix, suffix) shows the unit with SpinBox's format and strips it from typed text (modules/jrpg/editor/jrpg_spin_unit.h).",
+      "dependencies": [
+        "48.5"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "Typed unit is kept out of the value"
+      ],
+      "test_strategy": "Doctests; jrpg_bridge_checks.py not run yet.",
+      "files": [
+        "modules/jrpg/editor/jrpg_spin_unit.h",
+        "modules/jrpg/editor/jrpg_spin_unit.cpp"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.11",
+      "title": "TileSet UID kept during the first file scan [upstream-4.8 3.10]",
+      "description": "Editor-only fix: JRPGDatabaseEditing::_keep_created_files restores the UID while the scan runs. Bridge check creates a TileSet during the scan and reopens the project. Rows and cause in the decision log.",
+      "dependencies": [
+        "48.7"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "UID kept in the bridge check"
+      ],
+      "test_strategy": "jrpg_bridge_checks.py (SCAN_CACHE).",
+      "files": [
+        "modules/jrpg/editor/jrpg_database_editing.cpp",
+        "modules/jrpg/editor/jrpg_database_editing.h",
+        "talewright/tools/jrpg_bridge_checks.py"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
+    },
+    {
+      "id": "48.12",
+      "title": "Decision, ledger, documents and tracker say 4.8 [upstream-4.8 4.1]",
+      "description": "D-076 records the move; the ledger, CLAUDE.md and TALEWRIGHT.md name 4.8 as the base; ledger drops the create_host_bound candidate (fixed in 4.8).",
+      "dependencies": [
+        "48.11"
+      ],
+      "priority": 1,
+      "acceptance_criteria": [
+        "validate and core_diff_check pass; next still offers 9.7.1"
+      ],
+      "test_strategy": "tasks.py validate; core_diff_check.py; git grep for 4.7.2.",
+      "files": [
+        "plan/DECISIONS.md",
+        "plan/UPSTREAM_PATCHES.md",
+        "plan/tasks.json",
+        "plan/ROADMAP.md",
+        "plan/PROGRESS.md",
+        "CLAUDE.md",
+        "TALEWRIGHT.md"
+      ],
+      "commit": "pending",
+      "notes": "",
+      "status": "done",
+      "parent": "48"
     }
   ]
 }
