@@ -18,7 +18,7 @@ Godot citations are `path:line` at tag `4.7.2-stable` (commit ed1daf0bf0) unless
   forbid rewriting shared history and force-pushing); stable tags are tested.
 - **Reversal:** create a new branch from `upstream/master`, merge `talewright` into it.
 - **Update (D-076):** the move to `4.8-stable` was made on branch `talewright-4.8`, by `talewright/tools/upstream_sync.py`
-  instead of a plain `git merge`. Branch `talewright` stays on 4.7.2 until the owner decides.
+  instead of a plain `git merge`. The owner took it on 2026-12-25: `talewright` was fast-forwarded to it.
 
 ## D-002 — GitHub fork and push policy
 - **Context:** `gh` is authenticated as ShadowSFX; the request says to use a GitHub fork in that case.
@@ -1370,3 +1370,8 @@ Godot citations are `path:line` at tag `4.7.2-stable` (commit ed1daf0bf0) unless
 - **Reversal:** do not merge `talewright-4.8` into `talewright`; `talewright` keeps 4.7.2. To go back, drop the branch
   (nothing lands on `talewright`). If it has landed, `git revert -m 1 265912959090` undoes the merge, and the
   ledger row 6 patch goes with it.
+- **Update (2026-12-25), the owner decided to switch:** `talewright` was fast-forwarded to `talewright-4.8` (`ae83c47d1e`)
+  and the editor and templates in `grpg-maker/bin` were built from it, so pangya-remake runs on 4.8. Its two edits were
+  applied and its export runs with the 4.8 template (without the converted assets). CI passed on Linux, Windows, Web and
+  Android; macOS and iOS did not run (GitHub had no Mac runners, twice). The 4.7.2 binaries and AccessKit 0.22.3 are
+  kept in `F:/talewright-backup`; going back means those files and the commit `1d7093057a`.

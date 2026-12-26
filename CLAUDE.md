@@ -1,6 +1,6 @@
 # CLAUDE.md — Talewright
 
-Talewright is a personal fork of the Godot Engine (base `4.8-stable`, branch `talewright-4.8` until the owner decides, D-076; branch `talewright` keeps the previous base) that stays a
+Talewright is a personal fork of the Godot Engine (base `4.8-stable`, branch `talewright`, D-076) that stays a
 full general-purpose engine and adds, as optional new modules:
 - `modules/jrpg` — a centralized JRPG workspace at RPG Maker MZ parity (database, maps, events, battles…),
 - `modules/mmo` — MMO tooling (login/world/zone servers built from this engine, rAthena techniques),
