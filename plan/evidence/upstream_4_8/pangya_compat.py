@@ -16,7 +16,8 @@ results/<label>/run.json. Import changes the copy, so give each engine version a
 `compare` prints what B fails or reports that A does not; exit code 1 when there is such a thing. A few messages
 depend on which worker ran which test first, so A may name several runs of one engine: a message of any counts.
 `captures` opens windows and saves six of the project's own offline pictures (menu, course, character, play) into
-results/<label>/captures/; `images` measures how far apart those of two labels are (needs Pillow).
+results/<label>/captures/; `images` measures how far apart those of two labels are (needs Pillow);
+exit code 1 when one is missing or of another size.
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-SOURCE = Path("C:/Users/Relic/Desktop/pangya-remake")
+SOURCE = Path("F:/Projectos/pangya-remake")  # until 2026-12-25 on the Desktop: the reports name that folder
 ENGINE_HOME = Path("C:/Users/Relic/Desktop/grpg-maker")
 BASE = Path("F:/talewright-compat")
 COPY = BASE / "pangya-remake"
@@ -197,7 +198,7 @@ def redirect_paths(dest: Path) -> list[str]:
 
 def paths_to_real(dest: Path) -> dict[str, list[str]]:
     """Files of the copy (not .git, not documents) that spell out a path of the real project or of grpg-maker."""
-    pattern = re.compile(rb"desktop(?:/|\\{1,2})(?:pangya-remake|grpg-maker)")
+    pattern = re.compile(rb"(?:desktop|projectos)(?:/|\\{1,2})(?:pangya-remake|grpg-maker)")
     found: dict[str, list[str]] = {}
     for folder, folders, files in os.walk(dest):
         folders[:] = [d for d in folders if d != ".git" and not (Path(folder) == dest and d == "docs")]
@@ -533,14 +534,17 @@ def cmd_images(args: argparse.Namespace) -> int:
 
     a, b = RESULTS / args.a / "captures", RESULTS / args.b / "captures"
     report: dict[str, dict[str, Any]] = {}
+    compared = True
     for name, (_, picture) in capture_cases(a).items():
         if not (a / picture).is_file() or not (b / picture).is_file():
             report[name] = {"missing": True}
+            compared = False
             print(f"{name}: MISSING a picture")
             continue
         x, y = Image.open(a / picture).convert("RGB"), Image.open(b / picture).convert("RGB")
         if x.size != y.size:
             report[name] = {"sizes": [x.size, y.size]}
+            compared = False
             print(f"{name}: sizes differ {x.size} {y.size}")
             continue
         channels = ImageChops.difference(x, y).split()
@@ -554,7 +558,7 @@ def cmd_images(args: argparse.Namespace) -> int:
             f"{name}: {100 * over2 / total:.3f} % over 2/255, {100 * over16 / total:.3f} % over 16/255, mean {mean:.3f}"
         )
     save_json(RESULTS / f"images-{args.a}-{args.b}.json", report)
-    return 0
+    return 0 if compared else 1
 
 
 # --- compare --------------------------------------------------------------------------------------------------------
