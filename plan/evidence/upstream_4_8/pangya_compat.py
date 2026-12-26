@@ -5,6 +5,8 @@ The real project and the grpg-maker checkout are only read. Everything written g
     python pangya_compat.py copy [--dest DIR]
     python pangya_compat.py run --engine EXE --label NAME [--copy DIR] [--jobs 8] [--files a,b::test]
     python pangya_compat.py compare A[,A2...] B
+    python pangya_compat.py captures --engine EXE --label NAME [--copy DIR]
+    python pangya_compat.py images A B
 
 `copy` clones the project's HEAD (no hardlinks, no remote, no submodules), copies the git-ignored assets the game and
 its tests read (never following junctions), copies the 4.7.2 editor, and checks that nothing in the copy leads back to
@@ -13,6 +15,8 @@ the real project. It can be run again: it updates what differs and deletes nothi
 results/<label>/run.json. Import changes the copy, so give each engine version a copy of its own (`copy --dest`).
 `compare` prints what B fails or reports that A does not; exit code 1 when there is such a thing. A few messages
 depend on which worker ran which test first, so A may name several runs of one engine: a message of any counts.
+`captures` opens windows and saves six of the project's own offline pictures (menu, course, character, play) into
+results/<label>/captures/; `images` measures how far apart those of two labels are (needs Pillow).
 """
 
 from __future__ import annotations
@@ -450,6 +454,109 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0 if complete and data["source_status_unchanged"] else 1
 
 
+# --- captures -------------------------------------------------------------------------------------------------------
+
+
+def capture_cases(folder: Path) -> dict[str, tuple[list[str], str]]:
+    """{name: (arguments after `--path game`, the picture it writes)}: the project's own offline pictures."""
+    out = forward(folder)
+    viewers = "res://scenes/viewers/"
+    hole = [viewers + "hole_viewer.tscn", "--", "--course=0", "--hole=1"]
+    return {
+        "menu_lobby": (
+            ["res://tests/tools/relicfx_menu_look.tscn", "--", f"--out={out}/menu", "--save_dir=user://saves/menu"]
+            + ["--fresh", "--player_menu", "--noauto", "--size=1600x900"],
+            "menu/lobby.png",
+        ),
+        "course_classic": (
+            hole
+            + ["--capture={repo}/golden/data/captures/frames/blue01_tee.json", "--size=800x450"]
+            + [f"--shot={out}/course_classic.png"],
+            "course_classic.png",
+        ),
+        "course_relicfx": (
+            hole
+            + ["--look=remaster", "--rm_quality=high", "--size=1280x720", "--frames=90"]
+            + [f"--shot={out}/course_relicfx.png"],
+            "course_relicfx.png",
+        ),
+        "character": (
+            [viewers + "model_viewer.tscn", "--", "--scene=res://characters/spika/spika.tscn", "--size=400x500"]
+            + ["--yaw=20", "--pitch=5", f"--shot={out}/character.png"],
+            "character.png",
+        ),
+        "effect": (
+            [viewers + "effect_viewer.tscn", "--", "--effect=k_4star.seq", "--frames=40", f"--shot={out}/effect.png"],
+            "effect.png",
+        ),
+        "play_aim": (
+            ["res://tests/tools/remaster_round.tscn", "--", "--look=remaster", "--rm_quality=medium", "--rounds=0:1"]
+            + [f"--shots={out}/play", "--save_dir=user://saves/play", "--size=1600x900", "--no_putt"],
+            "play/play_0_1_aim.png",
+        ),
+    }
+
+
+def cmd_captures(args: argparse.Namespace) -> int:
+    """Each case in a window of its own (shaders only compile with a real renderer), with an empty user folder."""
+    dest, engine, label = args.copy.resolve(), args.engine.resolve(), args.label
+    check_isolated(dest)
+    check_target(engine)
+    out = RESULTS / label / "captures"
+    set_aside(out)
+    out.mkdir(parents=True)
+    console = engine.with_name(engine.name.replace(".console.exe", ".exe").replace(".exe", ".console.exe"))
+    source_before = git(SOURCE, "status", "--short")
+    changed_before = changed_files(dest)
+    data: dict[str, Any] = {"label": label, "engine": forward(engine), "cases": {}}
+    for name, (extra, picture) in capture_cases(out).items():
+        env = run_env(engine, f"{label}-captures/{name}")
+        normalize = normalizer(dest, engine, f"{label}-captures/{name}")
+        cmd = [str(console), "--path", "game", *[a.replace("{repo}", forward(dest)) for a in extra]]
+        log = out / f"{name}.log"
+        result = step(cmd, dest, env, log, 600)
+        result["messages"] = messages([log], normalize)
+        result["picture"] = picture if (out / picture).is_file() else ""
+        data["cases"][name] = result
+        print(f"{name}: exit {result['exit_code']}, {result['seconds']} s, picture {result['picture'] or 'MISSING'}")
+    changed = changed_files(dest)
+    data["changed_by_run"] = sorted(k for k, v in changed.items() if changed_before.get(k) != v)
+    data["source_status_unchanged"] = git(SOURCE, "status", "--short") == source_before
+    save_json(out / "captures.json", data)
+    ok = all(c["picture"] and c["exit_code"] == 0 for c in data["cases"].values())
+    return 0 if ok and data["source_status_unchanged"] else 1
+
+
+def cmd_images(args: argparse.Namespace) -> int:
+    """How far apart the captures of two labels are (channel tolerance 2 of 255, as the project's visual suites)."""
+    from PIL import Image, ImageChops
+
+    a, b = RESULTS / args.a / "captures", RESULTS / args.b / "captures"
+    report: dict[str, dict[str, Any]] = {}
+    for name, (_, picture) in capture_cases(a).items():
+        if not (a / picture).is_file() or not (b / picture).is_file():
+            report[name] = {"missing": True}
+            print(f"{name}: MISSING a picture")
+            continue
+        x, y = Image.open(a / picture).convert("RGB"), Image.open(b / picture).convert("RGB")
+        if x.size != y.size:
+            report[name] = {"sizes": [x.size, y.size]}
+            print(f"{name}: sizes differ {x.size} {y.size}")
+            continue
+        channels = ImageChops.difference(x, y).split()
+        worst = ImageChops.lighter(ImageChops.lighter(channels[0], channels[1]), channels[2])
+        histogram = worst.histogram()
+        total = x.size[0] * x.size[1]
+        over2, over16 = sum(histogram[3:]), sum(histogram[17:])
+        mean = sum(i * n for i, n in enumerate(histogram)) / total
+        report[name] = {"size": x.size, "over_2": over2 / total, "over_16": over16 / total, "mean": mean}
+        print(
+            f"{name}: {100 * over2 / total:.3f} % over 2/255, {100 * over16 / total:.3f} % over 16/255, mean {mean:.3f}"
+        )
+    save_json(RESULTS / f"images-{args.a}-{args.b}.json", report)
+    return 0
+
+
 # --- compare --------------------------------------------------------------------------------------------------------
 
 
@@ -523,6 +630,15 @@ def main() -> int:
     p.add_argument("a")
     p.add_argument("b")
     p.set_defaults(func=cmd_compare)
+    p = sub.add_parser("captures")
+    p.add_argument("--engine", type=Path, required=True)
+    p.add_argument("--label", required=True)
+    p.add_argument("--copy", type=Path, default=COPY)
+    p.set_defaults(func=cmd_captures)
+    p = sub.add_parser("images")
+    p.add_argument("a")
+    p.add_argument("b")
+    p.set_defaults(func=cmd_images)
     args = parser.parse_args()
     code: int = args.func(args)
     return code
